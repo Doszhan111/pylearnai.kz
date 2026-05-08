@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>PyLearn KZ 🐍 — Қазақша Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════
+   CSS VARIABLES & RESET
+═══════════════════════════════════════════════ */
+:root {
+  --bg:      #070c1a;
+  --bg2:     #0c1225;
+  --bg3:     #111830;
+  --bg4:     #17203d;
+  --card:    #0f1627;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --border3: rgba(255,255,255,0.18);
+  --text:    #eef2ff;
+  --text2:   #7c8ab0;
+  --text3:   #3d4a6b;
+  --accent:  #5b5ef4;
+  --accent2: #7c3aed;
+  --green:   #10b981;
+  --red:     #f43f5e;
+  --yellow:  #f59e0b;
+  --blue:    #3b82f6;
+  --cyan:    #06b6d4;
+  --pink:    #ec4899;
+  --font:    'Plus Jakarta Sans', sans-serif;
+  --mono:    'JetBrains Mono', monospace;
+  --r:       14px;
+  --r2:      9px;
+  --shadow:  0 8px 32px rgba(0,0,0,0.5);
+  --glow:    0 0 24px rgba(91,94,244,0.35);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:hidden;min-height:100vh}
+button,input,textarea,select{font-family:var(--font)}
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+
+/* ═══════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════ */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideRight{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes glow{0%,100%{box-shadow:0 0 18px rgba(91,94,244,.3)}50%{box-shadow:0 0 40px rgba(91,94,244,.6)}}
+@keyframes xpPop{0%{transform:scale(1)}40%{transform:scale(1.35);color:var(--yellow)}100%{transform:scale(1)}}
+@keyframes streakBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@keyframes shimmer{0%{background-position:-400px 0}100%{background-position:400px 0}}
+@keyframes progressGrow{from{width:0}to{width:var(--w)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes levelUp{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+
+/* ═══════════════════════════════════════════════
+   LAYOUT SHELLS
+═══════════════════════════════════════════════ */
+#app{min-height:100vh}
+.screen{display:none;animation:fadeIn .3s ease}
+.screen.active{display:block}
+
+/* ═══════════════════════════════════════════════
+   HEADER / NAV
+═══════════════════════════════════════════════ */
+.header{
+  position:sticky;top:0;z-index:100;
+  background:rgba(7,12,26,0.88);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  padding:0 24px;height:58px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-weight:900;font-size:16px;letter-spacing:-.4px;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--text3);font-weight:400;letter-spacing:.5px}
+.nav-stats{display:flex;align-items:center;gap:12px}
+.stat-chip{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:600}
+.divider-v{width:1px;height:18px;background:var(--border2)}
+.xp-pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+
+/* ═══════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════ */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--r2);font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .18s;letter-spacing:-.1px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:#4f52e8;transform:translateY(-1px);box-shadow:var(--glow)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-ghost:hover:not(:disabled){background:var(--bg3);color:var(--text);border-color:var(--border3)}
+.btn-success{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.25)}
+.btn-danger{background:rgba(244,63,94,.12);color:var(--red);border:1px solid rgba(244,63,94,.25)}
+.btn-lg{padding:13px 28px;font-size:14px;border-radius:var(--r)}
+.btn-sm{padding:5px 11px;font-size:12px;border-radius:7px}
+.btn-xl{padding:16px 36px;font-size:16px;border-radius:var(--r);font-weight:800}
+
+/* ═══════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════ */
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.card-hover{transition:all .2s;cursor:pointer}
+.card-hover:hover{border-color:var(--border3);transform:translateY(-2px);box-shadow:0 6px 28px rgba(0,0,0,.4)}
+
+/* ═══════════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════════ */
+.inp{background:var(--bg3);border:1.5px solid var(--border2);border-radius:var(--r2);padding:11px 15px;font-size:13px;color:var(--text);outline:none;width:100%;transition:border-color .2s}
+.inp:focus{border-color:var(--accent)}
+.inp::placeholder{color:var(--text3)}
+.inp-lg{padding:14px 18px;font-size:15px;border-radius:var(--r)}
+.inp-code{background:#080d1a;border:1px solid rgba(255,255,255,.07);border-radius:var(--r2);padding:14px;font-family:var(--mono);font-size:13px;color:#e6edf3;outline:none;width:100%;resize:vertical;line-height:1.75;transition:border-color .2s}
+.inp-code:focus{border-color:var(--accent)}
+select.inp option{background:var(--bg3)}
+
+/* ═══════════════════════════════════════════════
+   PROGRESS BARS
+═══════════════════════════════════════════════ */
+.pbar{background:var(--bg4);border-radius:999px;overflow:hidden}
+.pbar-fill{height:100%;border-radius:999px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+
+/* ═══════════════════════════════════════════════
+   CODE DISPLAY
+═══════════════════════════════════════════════ */
+.code-block{background:#080d1a;border:1px solid rgba(255,255,255,.07);border-radius:var(--r2);padding:16px;font-family:var(--mono);font-size:13px;line-height:1.75;white-space:pre-wrap;overflow-x:auto;color:#e6edf3}
+.output-block{background:#080d1a;border-radius:var(--r2);padding:12px 14px;font-family:var(--mono);font-size:13px;white-space:pre-wrap}
+
+/* ═══════════════════════════════════════════════
+   BADGES
+═══════════════════════════════════════════════ */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.badge-green{background:rgba(16,185,129,.12);color:var(--green);border:1px solid rgba(16,185,129,.2)}
+.badge-blue{background:rgba(59,130,246,.12);color:var(--blue);border:1px solid rgba(59,130,246,.2)}
+.badge-yellow{background:rgba(245,158,11,.12);color:var(--yellow);border:1px solid rgba(245,158,11,.2)}
+.badge-red{background:rgba(244,63,94,.12);color:var(--red);border:1px solid rgba(244,63,94,.2)}
+.badge-purple{background:rgba(91,94,244,.12);color:var(--accent);border:1px solid rgba(91,94,244,.2)}
+
+/* ═══════════════════════════════════════════════
+   SPINNER
+═══════════════════════════════════════════════ */
+.spinner{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;flex-shrink:0}
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--bg3);border:1px solid var(--border3);border-radius:var(--r);padding:13px 18px;font-size:13px;font-weight:600;color:var(--text);box-shadow:var(--shadow);animation:toastIn .3s ease;max-width:320px;pointer-events:all}
+
+/* ═══════════════════════════════════════════════
+   ─── AUTH SCREEN ───
+═══════════════════════════════════════════════ */
+#screen-auth{
+  min-height:100vh;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:var(--bg);
+  position:relative;
+  overflow:hidden;
+}
+#screen-auth.active{display:flex}
+.auth-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.auth-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18}
+.auth-orb-1{width:500px;height:500px;background:var(--accent);top:-150px;left:-100px}
+.auth-orb-2{width:400px;height:400px;background:var(--accent2);bottom:-100px;right:-80px}
+.auth-orb-3{width:300px;height:300px;background:var(--cyan);top:40%;left:50%;transform:translate(-50%,-50%)}
+.auth-card{
+  background:rgba(15,22,39,0.9);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  padding:40px;
+  width:100%;max-width:440px;
+  backdrop-filter:blur(30px);
+  animation:fadeUp .45s ease;
+  position:relative;z-index:1;
+}
+.auth-logo{text-align:center;margin-bottom:28px}
+.auth-logo-icon{width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:inline-flex;align-items:center;justify-content:center;font-size:28px;margin-bottom:12px;box-shadow:var(--glow)}
+.auth-title{font-size:22px;font-weight:900;letter-spacing:-.5px;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--text2)}
+.auth-tabs{display:flex;gap:4px;background:var(--bg3);padding:4px;border-radius:10px;margin-bottom:24px}
+.auth-tab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:600;border:none;border-radius:7px;cursor:pointer;transition:all .2s;color:var(--text2);background:transparent}
+.auth-tab.active{background:var(--bg4);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.auth-form{display:flex;flex-direction:column;gap:14px}
+.auth-label{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:5px;display:block}
+.auth-error{background:rgba(244,63,94,.1);border:1px solid rgba(244,63,94,.25);border-radius:var(--r2);padding:10px 14px;font-size:13px;color:var(--red);display:none}
+.role-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.role-btn{padding:12px;border:1.5px solid var(--border2);border-radius:var(--r2);cursor:pointer;text-align:center;transition:all .2s;background:var(--bg3)}
+.role-btn.selected{border-color:var(--accent);background:rgba(91,94,244,.1)}
+.role-btn .role-icon{font-size:22px;margin-bottom:4px}
+.role-btn .role-name{font-size:13px;font-weight:700;color:var(--text)}
+.role-btn .role-desc{font-size:11px;color:var(--text2);margin-top:2px}
+
+/* ═══════════════════════════════════════════════
+   ─── DASHBOARD SCREEN ───
+═══════════════════════════════════════════════ */
+#screen-dashboard{display:none}
+#screen-dashboard.active{display:block}
+.page-wrap{max-width:1200px;margin:0 auto;padding:28px 24px}
+.main-grid{display:grid;grid-template-columns:1fr 300px;gap:24px;align-items:start}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center;animation:fadeUp .35s ease both}
+.stat-icon{font-size:24px;margin-bottom:6px}
+.stat-val{font-size:24px;font-weight:900;letter-spacing:-.5px}
+.stat-lbl{font-size:11px;color:var(--text3);margin-top:2px;font-weight:500}
+.lessons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px}
+.lesson-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.lesson-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity .2s;background:linear-gradient(135deg,rgba(91,94,244,.08),transparent)}
+.lesson-card:hover::before{opacity:1}
+.lesson-card:hover{border-color:var(--border3);transform:translateY(-2px);box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.lesson-card.done{border-color:rgba(16,185,129,.28)}
+.lesson-card.next{border-color:rgba(91,94,244,.45);animation:glow 2.5s ease infinite}
+.lesson-card.locked{opacity:.38;cursor:not-allowed;pointer-events:none}
+.lesson-num{font-size:10px;color:var(--text3);margin-bottom:4px;font-weight:600;letter-spacing:.5px}
+.lesson-icon{font-size:26px;margin-bottom:8px}
+.lesson-title{font-size:13px;font-weight:800;line-height:1.3;margin-bottom:4px}
+.lesson-desc{font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.4}
+.lesson-footer{display:flex;justify-content:space-between;align-items:center}
+
+/* ═══════════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════════ */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.sidebar-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.sidebar-head{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;font-weight:700}
+.sidebar-body{padding:16px 18px}
+
+/* Level progress */
+.level-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.level-emoji{font-size:22px}
+.level-info{flex:1}
+.level-name{font-size:13px;font-weight:700;margin-bottom:3px}
+.level-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px}
+
+/* Achievements */
+.ach-item{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}
+.ach-item:last-child{border-bottom:none}
+.ach-icon{font-size:20px;flex-shrink:0}
+.ach-info{flex:1;min-width:0}
+.ach-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ach-desc{font-size:11px;color:var(--text3);line-height:1.3}
+.ach-locked{opacity:.3}
+
+/* Streak calendar */
+.streak-days{display:flex;gap:5px;justify-content:space-between}
+.streak-day{flex:1;aspect-ratio:1;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:10px}
+.streak-day.active{background:var(--red);animation:streakBeat 1.5s ease infinite}
+.streak-day.inactive{background:var(--bg4)}
+.streak-day-label{text-align:center;font-size:9px;color:var(--text3);margin-top:3px}
+
+/* Games */
+.games-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+.game-card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s}
+.game-card:hover{border-color:var(--border3);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+/* ═══════════════════════════════════════════════
+   ─── LESSON SCREEN ───
+═══════════════════════════════════════════════ */
+#screen-lesson{display:none}
+#screen-lesson.active{display:block}
+.lesson-header{background:rgba(7,12,26,.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;position:sticky;top:0;z-index:100}
+.lesson-header-inner{max-width:1000px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;height:56px}
+.lesson-progress-bar{height:2px;background:var(--bg4)}
+.lesson-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan));transition:width .5s}
+.lesson-body{max-width:1000px;margin:0 auto;padding:24px}
+.lesson-tabs{display:flex;gap:3px;background:var(--bg2);padding:4px;border-radius:11px;border:1px solid var(--border);margin-bottom:22px}
+.ltab{flex:1;padding:9px;text-align:center;font-size:13px;font-weight:600;border:none;border-radius:8px;cursor:pointer;transition:all .18s;color:var(--text2);background:transparent}
+.ltab.active{background:var(--bg3);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.tab-content{display:none;animation:fadeIn .25s ease}
+.tab-content.active{display:block}
+
+/* Theory */
+.theory-text{font-size:14px;color:var(--text2);line-height:1.9;white-space:pre-wrap;letter-spacing:.01em}
+.error-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px}
+.error-box{padding:12px;border-radius:var(--r2)}
+.error-wrong{background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2)}
+.error-right{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2)}
+.error-label{font-size:11px;font-weight:700;margin-bottom:6px}
+
+/* Test question */
+.test-q{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:12px;animation:fadeUp .3s ease both}
+.test-q.correct{border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.03)}
+.test-q.wrong{border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.03)}
+.q-meta{display:flex;gap:7px;align-items:center;margin-bottom:12px}
+.q-num{background:var(--bg4);padding:1px 8px;border-radius:999px;font-size:11px;color:var(--text2);font-weight:700}
+.q-type{padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700}
+.q-text{font-size:14px;line-height:1.65;margin-bottom:14px;color:var(--text)}
+.choice-opts{display:flex;flex-direction:column;gap:7px}
+.choice-opt{padding:10px 14px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-size:13px;display:flex;align-items:center;gap:10px;transition:all .15s;user-select:none}
+.choice-opt:hover:not(.locked){border-color:var(--border3);background:var(--bg4)}
+.choice-opt.selected{border-color:var(--accent);background:rgba(91,94,244,.09)}
+.choice-opt.correct-ans{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)!important}
+.choice-opt.wrong-ans{border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.08)!important}
+.opt-letter{font-size:11px;font-weight:800;color:var(--text3);min-width:16px}
+.tf-opts{display:flex;gap:10px}
+.tf-opt{flex:1;padding:12px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg3);cursor:pointer;text-align:center;font-size:14px;font-weight:700;transition:all .15s;user-select:none}
+.tf-opt:hover:not(.locked){border-color:var(--border3);background:var(--bg4)}
+.tf-opt.selected{border-color:var(--accent);background:rgba(91,94,244,.09)}
+.tf-opt.correct-ans{border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.08)!important}
+.tf-opt.wrong-ans{border-color:rgba(244,63,94,.4);background:rgba(244,63,94,.08)!important}
+.fill-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.q-result{margin-top:12px;font-size:13px;font-weight:700}
+.q-result.ok{color:var(--green)}
+.q-result.err{color:var(--red)}
+
+/* AI feedback panel */
+.ai-fb{margin-top:12px;padding:14px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)}
+.ai-fb-head{display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.ai-fb-title{font-size:12px;font-weight:700;color:var(--accent)}
+.ai-fb p{font-size:13px;color:var(--text2);line-height:1.7;margin-bottom:6px}
+.ai-fb .tip-box{padding:8px 12px;background:rgba(245,158,11,.07);border-radius:7px;border-left:2px solid var(--yellow);color:var(--text);font-size:13px;line-height:1.6}
+
+/* Code editor area */
+.code-editor-wrap{position:relative}
+.editor-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.run-output{margin-top:12px;padding:12px 14px;border-radius:var(--r2)}
+.run-ok{background:#050a12;border:1px solid rgba(16,185,129,.2)}
+.run-err{background:#050a12;border:1px solid rgba(244,63,94,.25)}
+
+/* AI check result */
+.ai-check-result{margin-top:12px;padding:16px;border-radius:var(--r)}
+.ai-score-badge{background:var(--bg4);padding:4px 13px;border-radius:999px;font-weight:800;font-size:15px}
+.ai-section{margin-bottom:10px}
+.ai-section-label{font-size:12px;font-weight:700;margin-bottom:5px}
+.ai-encouragement{padding:9px 13px;border-radius:7px;border-left:2px solid var(--accent);font-size:13px;font-style:italic;line-height:1.6}
+
+/* ═══════════════════════════════════════════════
+   ─── AI CHAT FLOATING ───
+═══════════════════════════════════════════════ */
+.ai-chat-fab{
+  position:fixed;bottom:28px;right:28px;z-index:200;
+  width:54px;height:54px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;cursor:pointer;font-size:22px;
+  box-shadow:0 4px 20px rgba(91,94,244,.5);
+  transition:all .2s;display:flex;align-items:center;justify-content:center;
+}
+.ai-chat-fab:hover{transform:scale(1.1);box-shadow:0 6px 28px rgba(91,94,244,.7)}
+.ai-chat-panel{
+  position:fixed;bottom:92px;right:28px;z-index:200;
+  width:370px;max-width:calc(100vw - 48px);
+  background:var(--card);border:1px solid var(--border2);
+  border-radius:18px;box-shadow:0 12px 48px rgba(0,0,0,.7);
+  display:none;flex-direction:column;overflow:hidden;
+  max-height:540px;
+  animation:fadeUp .3s ease;
+}
+.ai-chat-panel.open{display:flex}
+.ai-chat-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.ai-chat-name{display:flex;gap:9px;align-items:center}
+.ai-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.ai-online{font-size:11px;color:var(--green)}
+.ai-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.msg-user{display:flex;justify-content:flex-end}
+.msg-ai{display:flex;gap:8px;align-items:flex-start}
+.bubble-user{background:var(--accent);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;max-width:80%;font-size:13px;line-height:1.5}
+.bubble-ai{background:var(--bg3);border:1px solid var(--border);border-radius:16px 16px 16px 4px;padding:10px 14px;max-width:85%;font-size:13px;line-height:1.65;color:var(--text)}
+.bubble-ai code{background:rgba(0,0,0,.4);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12px;color:#7ee787}
+.bubble-ai pre{background:#080d1a;border-radius:7px;padding:10px;margin:6px 0;font-family:var(--mono);font-size:12px;color:#e6edf3;white-space:pre-wrap;overflow-x:auto;border:1px solid rgba(255,255,255,.06)}
+.ai-suggestions{padding:0 14px 10px;display:flex;gap:6px;flex-wrap:wrap}
+.ai-sugg{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;color:var(--text2);transition:all .15s}
+.ai-sugg:hover{border-color:var(--accent);color:var(--accent);background:rgba(91,94,244,.07)}
+.ai-input-row{padding:12px 14px;border-top:1px solid var(--border);display:flex;gap:8px}
+.ai-loading-dots{display:inline-flex;gap:4px;padding:10px 14px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--text3);animation:pulse .9s ease infinite}
+.dot:nth-child(2){animation-delay:.2s}
+.dot:nth-child(3){animation-delay:.4s}
+
+/* ═══════════════════════════════════════════════
+   ─── TEACHER PANEL ───
+═══════════════════════════════════════════════ */
+#screen-teacher{display:none}
+#screen-teacher.active{display:block}
+.teacher-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.t-stat{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:18px;text-align:center}
+.t-stat-val{font-size:28px;font-weight:900;letter-spacing:-.5px}
+.t-stat-lbl{font-size:11px;color:var(--text3);margin-top:3px;font-weight:500}
+.data-table{width:100%;border-collapse:collapse;font-size:13px}
+.data-table thead tr{background:var(--bg2)}
+.data-table th{padding:10px 16px;text-align:left;color:var(--text3);font-weight:700;font-size:11px;white-space:nowrap;letter-spacing:.4px}
+.data-table td{padding:12px 16px;border-top:1px solid var(--border)}
+.data-table tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ═══════════════════════════════════════════════
+   ─── GAMES MODAL ───
+═══════════════════════════════════════════════ */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;animation:fadeIn .25s ease}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--card);border:1px solid var(--border2);border-radius:18px;padding:26px;width:100%;max-width:500px;animation:fadeUp .3s ease;max-height:90vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:800}
+
+/* ═══════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════ */
+@media(max-width:768px){
+  .main-grid{grid-template-columns:1fr}
+  .sidebar{display:none}
+  .stats-row{grid-template-columns:repeat(2,1fr)}
+  .teacher-grid{grid-template-columns:repeat(2,1fr)}
+  .games-row{grid-template-columns:1fr}
+  .nav-stats .divider-v,.nav-stats .stat-chip{display:none}
+  .auth-card{padding:28px 22px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════ -->
+<div id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════
+     ─── SCREEN: AUTH ───
+═══════════════════════════════════════════════ -->
+<div id="screen-auth" class="screen active">
+  <div class="auth-bg">
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+    <div class="auth-orb auth-orb-3"></div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">🐍</div>
+      <div class="auth-title">PyLearn KZ</div>
+      <div class="auth-sub">Қазақша Python үйрену платформасы</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Кіру</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Тіркелу</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="login-form" class="auth-form">
+      <div class="auth-error" id="login-error"></div>
+      <div>
+        <label class="auth-label">Email</label>
+        <input class="inp inp-lg" id="login-email" type="email" placeholder="email@example.com"/>
+      </div>
+      <div>
+        <label class="auth-label">Пароль</label>
+        <input class="inp inp-lg" id="login-pass" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()"/>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="doLogin()" style="width:100%;justify-content:center;margin-top:4px">Кіру →</button>
+      <div style="text-align:center;font-size:12px;color:var(--text3)">
+        Аккаунтыңыз жоқ па?
+        <span style="color:var(--accent);cursor:pointer;font-weight:600" onclick="switchAuthTab('register')">Тіркелу</span>
+      </div>
+      <!-- Demo accounts -->
+      <div style="padding:14px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)">
+        <div style="font-size:11px;font-weight:700;color:var(--text3);margin-bottom:8px;letter-spacing:.5px">🎯 DEMO АККАУНТТАР</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <button class="btn btn-ghost btn-sm" onclick="demoLogin('student')" style="justify-content:flex-start">👨‍🎓 Оқушы демо — demo_student@pylearn.kz</button>
+          <button class="btn btn-ghost btn-sm" onclick="demoLogin('teacher')" style="justify-content:flex-start">👩‍🏫 Мұғалім демо — demo_teacher@pylearn.kz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="register-form" class="auth-form" style="display:none">
+      <div class="auth-error" id="reg-error"></div>
+      <div>
+        <label class="auth-label">Рөл таңда</label>
+        <div class="role-btns" id="role-select">
+          <div class="role-btn selected" data-role="student" onclick="selectRole('student')">
+            <div class="role-icon">👨‍🎓</div>
+            <div class="role-name">Оқушы</div>
+            <div class="role-desc">Python үйренемін</div>
+          </div>
+          <div class="role-btn" data-role="teacher" onclick="selectRole('teacher')">
+            <div class="role-icon">👩‍🏫</div>
+            <div class="role-name">Мұғалім</div>
+            <div class="role-desc">Класты басқарамын</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <label class="auth-label">Толық аты-жөні</label>
+        <input class="inp inp-lg" id="reg-name" type="text" placeholder="Арман Жайлаубеков"/>
+      </div>
+      <div>
+        <label class="auth-label">Email</label>
+        <input class="inp inp-lg" id="reg-email" type="email" placeholder="email@example.com"/>
+      </div>
+      <div id="reg-class-wrap">
+        <label class="auth-label">Сынып / Топ</label>
+        <input class="inp inp-lg" id="reg-class" type="text" placeholder="7Б немесе ИБА-31"/>
+      </div>
+      <div>
+        <label class="auth-label">Пароль</label>
+        <input class="inp inp-lg" id="reg-pass" type="password" placeholder="Минимум 6 символ"/>
+      </div>
+      <button class="btn btn-primary btn-lg" onclick="doRegister()" style="width:100%;justify-content:center;margin-top:4px">Тіркелу →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ─── SHARED HEADER (for logged-in screens) ───
+═══════════════════════════════════════════════ -->
+<header class="header" id="main-header" style="display:none">
+  <a class="logo" href="#" onclick="goToDashboard()">
+    <div class="logo-icon">🐍</div>
+    <div>
+      <div class="logo-text">PyLearn KZ</div>
+      <div class="logo-sub">AI-Powered Python</div>
+    </div>
+  </a>
+  <div class="nav-stats">
+    <div class="stat-chip" id="nav-streak" style="color:var(--red);animation:streakBeat 2s ease infinite">🔥 <span id="nav-streak-val">1</span> күн</div>
+    <div class="divider-v"></div>
+    <div class="stat-chip" id="nav-level"></div>
+    <div class="divider-v"></div>
+    <div class="xp-pill" id="nav-xp">⚡ 0 XP</div>
+    <div class="divider-v"></div>
+    <span id="nav-role-chip"></span>
+    <div class="divider-v"></div>
+    <button class="btn btn-ghost btn-sm" id="nav-teacher-btn" onclick="goToTeacher()" style="display:none">👩‍🏫 Панель</button>
+    <button class="btn btn-ghost btn-sm" onclick="doLogout()">Шығу</button>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════
+     ─── SCREEN: DASHBOARD ───
+═══════════════════════════════════════════════ -->
+<div id="screen-dashboard" class="screen">
+  <div class="page-wrap">
+
+    <!-- Welcome banner -->
+    <div id="welcome-banner" class="card" style="margin-bottom:24px;background:linear-gradient(135deg,rgba(91,94,244,.15),rgba(124,58,237,.1));border-color:rgba(91,94,244,.3);animation:fadeUp .4s ease">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+        <div>
+          <div style="font-size:20px;font-weight:900;letter-spacing:-.4px;margin-bottom:4px">Сәлем, <span id="welcome-name">Оқушы</span>! 👋</div>
+          <div style="font-size:13px;color:var(--text2)">Python үйренуді жалғастыр — жетістік сенді күтеді!</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Жалпы прогресс</div>
+          <div id="welcome-progress-text" style="font-size:22px;font-weight:900;color:var(--accent)">0%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="stats-row">
+      <div class="stat-card" style="animation-delay:.05s">
+        <div class="stat-icon">📚</div>
+        <div class="stat-val" id="stat-lessons" style="color:var(--blue)">0/12</div>
+        <div class="stat-lbl">Сабақтар</div>
+      </div>
+      <div class="stat-card" style="animation-delay:.1s">
+        <div class="stat-icon">⚡</div>
+        <div class="stat-val" id="stat-xp" style="color:var(--yellow)">0</div>
+        <div class="stat-lbl">XP ұпай</div>
+      </div>
+      <div class="stat-card" style="animation-delay:.15s">
+        <div class="stat-icon">🔥</div>
+        <div class="stat-val" id="stat-streak" style="color:var(--red)">1</div>
+        <div class="stat-lbl">Серия (күн)</div>
+      </div>
+      <div class="stat-card" style="animation-delay:.2s">
+        <div class="stat-icon">🏅</div>
+        <div class="stat-val" id="stat-ach" style="color:var(--accent)">0</div>
+        <div class="stat-lbl">Жетістіктер</div>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <div>
+        <!-- Level progress -->
+        <div class="card" style="margin-bottom:20px;animation:fadeUp .35s ease .1s both">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <div style="font-size:14px;font-weight:800">Деңгей прогресі</div>
+            <span class="badge badge-purple" id="dash-level-badge"></span>
+          </div>
+          <div class="level-row">
+            <div class="level-emoji" id="dash-level-emoji">🌱</div>
+            <div class="level-info">
+              <div class="level-meta">
+                <span id="dash-level-name" style="font-weight:700"></span>
+                <span id="dash-level-next"></span>
+              </div>
+              <div class="pbar" style="height:8px">
+                <div class="pbar-fill" id="dash-level-bar" style="background:linear-gradient(90deg,var(--accent),var(--cyan));width:0%"></div>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:4px">
+              <span>Жалпы прогресс</span><span id="dash-total-prog">0/12 сабақ</span>
+            </div>
+            <div class="pbar" style="height:6px">
+              <div class="pbar-fill" id="dash-total-bar" style="background:linear-gradient(90deg,var(--green),var(--cyan));width:0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini games -->
+        <div style="animation:fadeUp .35s ease .12s both">
+          <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;letter-spacing:.3px">🎮 МИНИ-ОЙЫНДАР</div>
+          <div class="games-row">
+            <div class="game-card" onclick="openGame('match')">
+              <div style="font-size:24px;margin-bottom:7px">🎯</div>
+              <div style="font-size:13px;font-weight:800;margin-bottom:3px">Код сәйкестігі</div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Кодты нәтижесімен тауып сәйкестендір</div>
+              <span class="xp-pill">+50 XP</span>
+            </div>
+            <div class="game-card" onclick="openGame('bug')">
+              <div style="font-size:24px;margin-bottom:7px">🐛</div>
+              <div style="font-size:13px;font-weight:800;margin-bottom:3px">Қате аулау</div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Кодтағы синтаксис қателерін тап</div>
+              <span class="xp-pill">+60 XP</span>
+            </div>
+            <div class="game-card" onclick="openGame('speed')">
+              <div style="font-size:24px;margin-bottom:7px">⚡</div>
+              <div style="font-size:13px;font-weight:800;margin-bottom:3px">Жылдам теру</div>
+              <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Код фрагменттерін жылдам тер</div>
+              <span class="xp-pill">+40 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lessons grid -->
+        <div style="animation:fadeUp .35s ease .15s both">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.3px">📚 PYTHON САБАҚТАРЫ (12)</div>
+          </div>
+          <div class="lessons-grid" id="lessons-grid"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <!-- AI CTA -->
+        <div class="card" style="background:linear-gradient(135deg,rgba(91,94,244,.12),rgba(124,58,237,.08));border-color:rgba(91,94,244,.3);text-align:center">
+          <div style="font-size:32px;margin-bottom:8px">🤖</div>
+          <div style="font-size:14px;font-weight:800;margin-bottom:5px">AI Мұғалім</div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.5">Python туралы кез-келген сұрақ қой — Қазақша жауап!</div>
+          <button class="btn btn-primary" onclick="toggleAIChat()" style="width:100%;justify-content:center">Сұрақ қою →</button>
+        </div>
+
+        <!-- Level progress sidebar -->
+        <div class="sidebar-card">
+          <div class="sidebar-head">🏆 Деңгейлер</div>
+          <div class="sidebar-body" id="sidebar-levels"></div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="sidebar-card">
+          <div class="sidebar-head">🏅 Жетістіктер</div>
+          <div class="sidebar-body" id="sidebar-achievements"></div>
+        </div>
+
+        <!-- Streak -->
+        <div class="sidebar-card">
+          <div class="sidebar-head">🔥 Апталық серия</div>
+          <div class="sidebar-body">
+            <div class="streak-days" id="streak-days"></div>
+            <div id="streak-labels" style="display:flex;gap:5px;margin-top:4px"></div>
+            <div style="text-align:center;font-size:12px;color:var(--text2);margin-top:10px" id="streak-text"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ─── SCREEN: LESSON ───
+═══════════════════════════════════════════════ -->
+<div id="screen-lesson" class="screen">
+  <div class="lesson-header">
+    <div class="lesson-header-inner">
+      <div style="display:flex;gap:12px;align-items:center">
+        <button class="btn btn-ghost btn-sm" onclick="goToDashboard()">← Артқа</button>
+        <span style="font-size:22px" id="lesson-header-icon"></span>
+        <span style="font-weight:800;font-size:15px" id="lesson-header-title"></span>
+        <span class="badge badge-green" id="lesson-done-badge" style="display:none">✓ Аяқталды</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span class="xp-pill" id="lesson-xp-pill"></span>
+        <span style="font-size:12px;color:var(--text3)" id="lesson-test-score"></span>
+      </div>
+    </div>
+    <div class="lesson-progress-bar"><div class="lesson-progress-fill" id="lesson-progress-fill" style="width:0%"></div></div>
+  </div>
+  <div class="lesson-body">
+    <div class="lesson-tabs">
+      <button class="ltab active" onclick="switchLessonTab('theory')">📖 Теория</button>
+      <button class="ltab" onclick="switchLessonTab('examples')">💻 Мысалдар</button>
+      <button class="ltab" onclick="switchLessonTab('tasks')">✍️ Тапсырмалар</button>
+      <button class="ltab" onclick="switchLessonTab('tests')">📝 Тесттер</button>
+    </div>
+    <div id="tab-theory" class="tab-content active"></div>
+    <div id="tab-examples" class="tab-content"></div>
+    <div id="tab-tasks" class="tab-content"></div>
+    <div id="tab-tests" class="tab-content"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     ─── SCREEN: TEACHER PANEL ───
+═══════════════════════════════════════════════ -->
+<div id="screen-teacher" class="screen">
+  <div class="page-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <div>
+        <div style="font-size:22px;font-weight:900;letter-spacing:-.4px">👩‍🏫 Мұғалім панелі</div>
+        <div style="font-size:13px;color:var(--text2);margin-top:3px">Оқушылар прогресі мен нәтижелері</div>
+      </div>
+      <button class="btn btn-ghost" onclick="goToDashboard()">← Артқа</button>
+    </div>
+
+    <div class="teacher-grid" id="teacher-stats-row"></div>
+
+    <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-size:14px;font-weight:800">Оқушылар кестесі</div>
+      <div style="overflow-x:auto">
+        <table class="data-table" id="students-table">
+          <thead><tr>
+            <th>Оқушы</th><th>Рөл</th><th>Деңгей</th><th>XP</th>
+            <th>Прогресс</th><th>Тест</th><th>Серия</th><th>Статус</th>
+          </tr></thead>
+          <tbody id="students-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:14px;font-weight:800;margin-bottom:16px">Сабақтар бойынша орташа прогресс</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:9px" id="lessons-progress-grid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     AI CHAT FLOATING
+═══════════════════════════════════════════════ -->
+<div class="ai-chat-panel" id="ai-chat-panel">
+  <div class="ai-chat-header">
+    <div class="ai-chat-name">
+      <div class="ai-avatar">🤖</div>
+      <div>
+        <div style="font-size:13px;font-weight:800">AI Мұғалім</div>
+        <div class="ai-online">● Онлайн</div>
+      </div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="toggleAIChat()">✕</button>
+  </div>
+  <div class="ai-messages" id="ai-messages">
+    <div class="msg-ai">
+      <div class="ai-avatar" style="width:28px;height:28px;font-size:13px;flex-shrink:0">🤖</div>
+      <div class="bubble-ai">Сәлем! Мен — PyLearn AI мұғалімі! 🤖<br><br>Python туралы кез-келген сұрақ қой. Қазақша түсіндіремін!<br><br>Мысалы: «for цикл қалай жұмыс?» немесе «список дегеніміз не?»</div>
+    </div>
+  </div>
+  <div class="ai-suggestions" id="ai-suggestions">
+    <span class="ai-sugg" onclick="sendSuggestion(this)">print() не?</span>
+    <span class="ai-sugg" onclick="sendSuggestion(this)">for vs while?</span>
+    <span class="ai-sugg" onclick="sendSuggestion(this)">list дегеніміз не?</span>
+    <span class="ai-sugg" onclick="sendSuggestion(this)">функция жаз</span>
+  </div>
+  <div class="ai-input-row">
+    <input class="inp" id="ai-input" placeholder="Сұрақ жаз..." onkeydown="if(event.key==='Enter')sendAIMessage()"/>
+    <button class="btn btn-primary" onclick="sendAIMessage()" id="ai-send-btn">→</button>
+  </div>
+</div>
+<button class="ai-chat-fab" onclick="toggleAIChat()" id="ai-fab" style="display:none">🤖</button>
+
+<!-- ═══════════════════════════════════════════════
+     GAMES MODAL
+═══════════════════════════════════════════════ -->
+<div class="modal-overlay" id="game-modal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="game-title"></div>
+      <button class="btn btn-ghost btn-sm" onclick="closeGame()">✕</button>
+    </div>
+    <div id="game-content"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const LESSONS=[
+  {id:1,icon:"🐍",xpReward:100,title:"Python-ға кіріспе",shortDesc:"Бірінші программаны жаз",
+   theory:`Python — 1991 жылы Гвидо ван Россум жасаған программалау тілі.\n\nPython-ды қайда қолданады?\n→ Google, YouTube, Instagram, Netflix\n→ Ғылым мен зерттеулер\n→ Жасанды интеллект (ChatGPT де Python!)\n→ Ойындар мен роботтар\n\nprint() — экранға мәтін шығарады.\nМәтінді тырнақшаға алу міндетті: "мәтін" немесе 'мәтін'`,
+   examples:[{title:"Сәлем Әлем!",code:`print("Сәлем, Әлем!")`,output:"Сәлем, Әлем!"},{title:"Бірнеше жол",code:`print("Менің атым Python")\nprint("Программалауды жақсы көремін")`,output:"Менің атым Python\nПрограммалауды жақсы көремін"}],
+   commonErrors:[{wrong:"Print('сәлем')",right:"print('сәлем')",note:"Python кіші/бас әріпті ажыратады"},{wrong:"print(сәлем)",right:'print("сәлем")',note:"Мәтінді тырнақшаға алу керек"}],
+   tasks:[{id:"t1",title:"Өз атыңды шығар",desc:"print() арқылы өз атыңды экранға шығар",starter:'# Атыңды осы жерге жаз\nprint("Атым: ...")',check:o=>o.length>0},{id:"t2",title:"3 жолды шығар",desc:"Атыңды, қалаңды, жасыңды шығар",starter:'print("Атым: ...")\nprint("Қалам: ...")\nprint("Жасым: ...")',check:o=>o.split("\n").filter(Boolean).length>=3}],
+   tests:[{type:"choice",q:"Python-да экранға мәтін шығару командасы?",opts:["write()","print()","echo()","show()"],ans:1},{type:"truefalse",q:"Python-да Print() мен print() — бірдей.",ans:false},{type:"fill",q:'___("Сәлем") — бос орынды толтыр',hint:"Мәтін шығаратын функция",ans:"print"},{type:"choice",q:"Python тілін кім жасады?",opts:["Билл Гейтс","Гвидо ван Россум","Стив Джобс","Линус Торвальдс"],ans:1},{type:"truefalse",q:"Instagram Python тілінде жазылған.",ans:true},{type:"choice",q:'print("7"+"3") нәтижесі?',opts:["10","73","қате","7 3"],ans:1}]},
+  {id:2,icon:"📦",xpReward:120,title:"Айнымалылар",shortDesc:"Деректерді сақта және қолдан",
+   theory:`Айнымалы — деректерді сақтайтын «жәшік».\n\nЖасау ережелері:\n→ = белгісі арқылы жасалады: san = 5\n→ Атауы әріптен немесе _ белгісінен басталуы керек\n→ Бос орын болмайды: menin_atym ✓\n→ Python кіші/бас әріпті ажыратады: jas ≠ Jas\n\nМән түрлері:\n→ Сан: san = 42\n→ Мәтін: at = "Арман"\n→ Ондық: baga = 3.99`,
+   examples:[{title:"Айнымалы жасау",code:`at = "Арман"\njas = 13\nqala = "Астана"\nprint(at)\nprint(jas)\nprint(qala)`,output:"Арман\n13\nАстана"},{title:"Есептеу",code:`baga = 500\nadet = 3\njami = baga * adet\nprint("Жиыны:", jami, "теңге")`,output:"Жиыны: 1500 теңге"}],
+   commonErrors:[{wrong:"менің атым = 'Арман'",right:"menin_atym = 'Арман'",note:"Атауда бос орын болмайды"}],
+   tasks:[{id:"t1",title:"Айнымалылар жаса",desc:"at, jas, qala жасап шығар",starter:'at = "Атың"\njas = 13\nqala = "Қалаң"\nprint(at, jas, qala)',check:o=>o.length>0},{id:"t2",title:"Баға есепте",desc:"baga=250, adet=4, jami=baga*adet шығар",starter:'baga = 250\nadet = 4\njami = baga * adet\nprint("Жиыны:", jami)',check:o=>o.includes("1000")}],
+   tests:[{type:"choice",q:"Айнымалыға мән беру белгісі?",opts:["==","=","!=",":="],ans:1},{type:"truefalse",q:"Python-да jas мен Jas — бірдей айнымалылар.",ans:false},{type:"fill",q:"san ___ 10 — санды 10-ға тең ету",hint:"Меншіктеу операторы",ans:"="},{type:"choice",q:'at = "Арман" — "Арман" не?',opts:["Функция","Айнымалы мәні","Команда","Сан"],ans:1},{type:"truefalse",q:"Айнымалы атында бос орын болуы мүмкін.",ans:false},{type:"choice",q:"baga=100;adet=3;print(baga*adet) нәтиже?",opts:["103","300","1003","қате"],ans:1}]},
+  {id:3,icon:"🔢",xpReward:130,title:"Деректер түрлері",shortDesc:"int, float, str, bool",
+   theory:`Python-да 4 негізгі деректер түрі:\n\nint   — бүтін сан:    42, -5, 0\nfloat — ондық сан:    3.14, -0.5\nstr   — мәтін:        "Сәлем"\nbool  — логикалық:    True, False\n\ntype() — деректер түрін анықтайды\nint()  — мәтінді санға айналдырады\nstr()  — санды мәтінге айналдырады`,
+   examples:[{title:"Түрлерді тексеру",code:`san = 42\nmetin = "Python"\nprint(type(san))\nprint(type(metin))`,output:"<class 'int'>\n<class 'str'>"},{title:"Айналдыру",code:`metin_san = "25"\nnagty_san = int(metin_san)\nprint(nagty_san + 5)`,output:"30"}],
+   commonErrors:[{wrong:'"5" + 3',right:'int("5") + 3',note:"Мәтін санды қоса алмайды"},{wrong:"true / false",right:"True / False",note:"bool бас әріппен жазылады"}],
+   tasks:[{id:"t1",title:"Түрлерді анықта",desc:"4 айнымалы жасап, type() шығар",starter:'a = 10\nb = 3.14\nc = "Python"\nd = True\nprint(type(a))\nprint(type(c))',check:o=>o.includes("int")},{id:"t2",title:"Айналдыру",desc:'"30" мәтінін int-ке айналдырып, 20 қос',starter:'metin = "30"\nsan = int(metin)\nprint(san + 20)',check:o=>o.includes("50")}],
+   tests:[{type:"choice",q:"3.14 қандай тип?",opts:["int","str","float","bool"],ans:2},{type:"fill",q:'"42"-ні санға айналдыру: ___(\"42\")',hint:"Санға айналдырады",ans:"int"},{type:"truefalse",q:"Python-да bool мәні: true (кіші).",ans:false},{type:"choice",q:"type(True) нәтижесі?",opts:["bool","int","str","True"],ans:0},{type:"truefalse",q:"str(100) нәтижесі — '100' мәтіні.",ans:true},{type:"choice",q:'int("5")+int("3")=?',opts:["53","8","қате","5+3"],ans:1}]},
+  {id:4,icon:"⌨️",xpReward:120,title:"input / print",shortDesc:"Пайдаланушымен сөйлес",
+   theory:`input() — пайдаланушыдан деректер алады.\nprint() — экранға шығарады.\n\nМАЇЫЗДЫ: input() БАРЛЫҒЫН мәтін (str) береді!\nСанмен жұмыс жасасаң — int() керек.\n\nprint() мүмкіндіктері:\n→ print("Сәлем", "Арман")      — бос орынмен\n→ print("Жасы:", 13)           — мәтін + сан\n→ print(f"Атым {at}")          — f-string`,
+   examples:[{title:"Сәлемдесу",code:`at = input("Атыңды жаз: ")\nprint("Сәлем,", at, "!")`,output:"Сәлем, Арман !"},{title:"Жас есептеу",code:`jyl = int(input("Туған жылың: "))\njas = 2025 - jyl\nprint(f"Жасың: {jas}")`,output:"Жасың: 13"}],
+   commonErrors:[{wrong:"san=input();san+5",right:"san=int(input());san+5",note:"input() мәтін береді"}],
+   tasks:[{id:"t1",title:"Сәлемдесу",desc:"Атын сұрап, 'Сәлем, [ат]!' деп шығар",starter:'at = input("Атыңды жаз: ")\nprint("Сәлем,", at, "!")',check:o=>o.length>0}],
+   tests:[{type:"choice",q:"input() қандай тип береді?",opts:["int","float","str","bool"],ans:2},{type:"fill",q:"Санды оқу: san=___(input())",hint:"Санға айналдырады",ans:"int"},{type:"truefalse",q:'print("Жасым:",15) дұрыс жазылған.',ans:true},{type:"choice",q:'f"Атым {at}" — бұл не?',opts:["Айнымалы","f-string","Функция","Тізім"],ans:1},{type:"truefalse",q:"input() санды автоматты int-ке айналдырады.",ans:false},{type:"choice",q:"at='Арман';print(f'Сәлем {at}') нәтижесі?",opts:["Сәлем {at}","Сәлем Арман","қате","Сәлем"],ans:1}]},
+  {id:5,icon:"➕",xpReward:140,title:"Арифметика",shortDesc:"Математикалық операциялар",
+   theory:`+   қосу        5 + 3 = 8\n-   алу         10 - 4 = 6\n*   көбейту     3 * 4 = 12\n/   бөлу        10 / 3 = 3.33\n//  бүтін бөлу  10 // 3 = 3\n%   қалдық      10 % 3 = 1\n**  дәреже      2 ** 8 = 256\n\nОперациялар тәртібі:\n1. ** (дәреже)\n2. * / // %\n3. + -\nЖақша арқылы тәртіпті өзгертуге болады: (2+3)*4`,
+   examples:[{title:"Негізгі операциялар",code:`a = 17\nb = 5\nprint(a + b)\nprint(a // b)\nprint(a % b)\nprint(2 ** 10)`,output:"22\n3\n2\n1024"}],
+   commonErrors:[{wrong:"2+3*4 = 20",right:"2+3*4 = 14",note:"* алдымен орындалады"}],
+   tasks:[{id:"t1",title:"Тіктөртбұрыш аудан",desc:"en=8, biiktik=5 болса ауданы?",starter:'en = 8\nbiiktik = 5\naudan = en * biiktik\nprint("Аудан:", audan)',check:o=>o.includes("40")}],
+   tests:[{type:"choice",q:"17 % 5 = ?",opts:["3","2","1","4"],ans:1},{type:"choice",q:"2 ** 10 = ?",opts:["20","512","1024","256"],ans:2},{type:"fill",q:"Бүтін бөлу: 17 ___ 5 = 3",hint:"Екі сызықша",ans:"//"},{type:"truefalse",q:"2+3*4 = 20 (Python-да)",ans:false},{type:"choice",q:"10/4 нәтижесінің типі?",opts:["int","float","str","bool"],ans:1},{type:"truefalse",q:"** операторы дәрежеге шығарады.",ans:true}]},
+  {id:6,icon:"🔀",xpReward:150,title:"Шарттар (if/elif/else)",shortDesc:"Шешім қабылдауды үйрен",
+   theory:`if шарт:\n    код\nelif екінші_шарт:\n    код\nelse:\n    код\n\nСалыстыру:  ==  !=  >  <  >=  <=\nЛогикалық:  and  or  not\n\nМисалы:\nball = 85\nif ball >= 90:\n    print("5 — Үздік")\nelif ball >= 70:\n    print("4 — Жақсы")\nelse:\n    print("3 — Орташа")`,
+   examples:[{title:"Жұп/Тақ",code:`san = 17\nif san % 2 == 0:\n    print("Жұп сан")\nelse:\n    print("Тақ сан")`,output:"Тақ сан"}],
+   commonErrors:[{wrong:"if x = 5:",right:"if x == 5:",note:"= меншіктеу, == салыстыру"},{wrong:"if шарт (қос нүктесіз)",right:"if шарт:",note:"Қос нүкте : міндетті!"}],
+   tasks:[{id:"t1",title:"Жұп/Тақ",desc:"san=24 жұп немесе тақ?",starter:'san = 24\nif san % 2 == 0:\n    print("Жұп сан")\nelse:\n    print("Тақ сан")',check:o=>o.includes("Жұп")}],
+   tests:[{type:"choice",q:"if блогының соңына не қойылады?",opts:[".",";",":","," ],ans:2},{type:"choice",q:'"Тең" салыстыру операторы?',opts:["=","==","===","!="],ans:1},{type:"truefalse",q:"else болуы міндетті.",ans:false},{type:"fill",q:"Тең емес: a ___ b",hint:"! + =",ans:"!="},{type:"choice",q:"ball=75: if ball>=90:'5' elif ball>=70:'4' else:'3'",opts:["5","4","3","қате"],ans:1},{type:"truefalse",q:"elif — else if дегенді білдіреді.",ans:true}]},
+  {id:7,icon:"🔁",xpReward:160,title:"For циклі",shortDesc:"Белгілі рет қайталан",
+   theory:`for i in range(5):       # 0,1,2,3,4\nfor i in range(1,6):    # 1,2,3,4,5\nfor i in range(0,10,2): # 0,2,4,6,8\n\nТізіммен:\nfor san in [10, 20, 30]:\n    print(san)\n\nМәтінмен:\nfor harp in "Python":\n    print(harp)`,
+   examples:[{title:"1-ден 5-ке",code:`for i in range(1, 6):\n    print(i)`,output:"1\n2\n3\n4\n5"},{title:"Көбейту кестесі",code:`for i in range(1, 6):\n    print(f"3 × {i} = {3*i}")`,output:"3 × 1 = 3\n3 × 2 = 6\n3 × 3 = 9\n3 × 4 = 12\n3 × 5 = 15"}],
+   commonErrors:[{wrong:"range(1,5) → 1,2,3,4,5",right:"range(1,5) → 1,2,3,4 тек!",note:"Соңғы сан кірмейді"}],
+   tasks:[{id:"t1",title:"5-ке кесте",desc:"5-ке көбейту кестесі (1-10)",starter:'for i in range(1, 11):\n    print(i, "×", 5, "=", i*5)',check:o=>o.includes("50")}],
+   tests:[{type:"choice",q:"range(3,8) — қандай сандар?",opts:["3,4,5,6,7,8","3,4,5,6,7","4,5,6,7,8","3,4,5"],ans:1},{type:"fill",q:"0,2,4,6,8: range(0,10,___)",hint:"Қадам",ans:"2"},{type:"truefalse",q:"range(5) нәтижесі: 1,2,3,4,5",ans:false},{type:"choice",q:'for h in "КАЗ" — неше рет?',opts:["2","3","4","1"],ans:1},{type:"truefalse",q:"range(1,6) — 5 элемент береді.",ans:true},{type:"choice",q:"range(10,0,-2) — алғашқы мән?",opts:["0","10","8","2"],ans:1}]},
+  {id:8,icon:"🌀",xpReward:160,title:"While циклі",shortDesc:"Шарт бойынша қайталан",
+   theory:`while шарт:\n    код\n\nbreak   — циклді тоқтатады\ncontinue — келесіге өту\n\nНАЗАР: шарт өзгеруі тиіс!\ni = 0\nwhile i < 5:\n    print(i)\n    i += 1`,
+   examples:[{title:"Санауыш",code:`i = 1\nwhile i <= 5:\n    print(i)\n    i += 1`,output:"1\n2\n3\n4\n5"}],
+   commonErrors:[{wrong:"while True: (break жоқ)",right:"while True: ... break",note:"break болмаса шексіз цикл!"}],
+   tasks:[{id:"t1",title:"Жиынтық",desc:"1+2+...+10 жиынтығы",starter:'jami = 0\ni = 1\nwhile i <= 10:\n    jami += i\n    i += 1\nprint("Жиыны:", jami)',check:o=>o.includes("55")}],
+   tests:[{type:"choice",q:"while циклін тоқтататын команда?",opts:["stop","exit","break","end"],ans:2},{type:"truefalse",q:"while True: шексіз цикл жасайды.",ans:true},{type:"fill",q:"Санауышты арттыру: i ___ 1",hint:"+= операторы",ans:"+="},{type:"choice",q:"continue не істейді?",opts:["Циклді тоқтатады","Келесіге өтеді","Циклді бастайды","Мән береді"],ans:1},{type:"truefalse",q:"while i<5: i+=1 — 5 рет орындалады.",ans:true},{type:"choice",q:"i=0;while i<3:print(i);i+=1 нәтиже?",opts:["1 2 3","0 1 2","0 1 2 3","1 2"],ans:1}]},
+  {id:9,icon:"📋",xpReward:170,title:"Тізімдер (Lists)",shortDesc:"Деректер жинақтарымен жұмыс",
+   theory:`tizim = ["алма", "алмұрт", "апельсин"]\ntizim[0]  → "алма"      (0-дан басталады!)\ntizim[-1] → "апельсин"  (соңғысы)\n\nӘдістер:\n.append(мән) — соңына қосу\n.remove(мән) — жою\n.sort()       — сұрыптау\nlen(tizim)    — ұзындық`,
+   examples:[{title:"Тізім жасау",code:`sandар = [3, 1, 4, 1, 5]\nprint(sandар[0])\nprint(len(sandар))\nsandар.append(9)\nprint(sandар)`,output:"3\n5\n[3, 1, 4, 1, 5, 9]"}],
+   commonErrors:[{wrong:"tizim.add(мән)",right:"tizim.append(мән)",note:".add() жоқ, .append() қолдан"}],
+   tasks:[{id:"t1",title:"Жиынтық",desc:"Сандар тізімінің жиынтығы",starter:'sandар = [10, 20, 30, 40, 50]\njami = 0\nfor s in sandар:\n    jami += s\nprint("Жиыны:", jami)',check:o=>o.includes("150")}],
+   tests:[{type:"choice",q:"tizim=[10,20,30];tizim[1]=?",opts:["10","20","30","қате"],ans:1},{type:"fill",q:"Тізімге қосу: tizim.___(мән)",hint:"Соңына қосу",ans:"append"},{type:"truefalse",q:"Тізім индексі 1-ден басталады.",ans:false},{type:"choice",q:"len([1,2,3,4,5])=?",opts:["4","5","6","0"],ans:1},{type:"truefalse",q:"tizim[-1] — соңғы элемент.",ans:true},{type:"choice",q:"Тізімдегі элементтерге қолайлы цикл?",opts:["while","for","if","def"],ans:1}]},
+  {id:10,icon:"⚙️",xpReward:180,title:"Функциялар",shortDesc:"Кодты қайта қолдан",
+   theory:`def функция_аты(параметрлер):\n    код\n    return нәтиже\n\nНеліктен керек?\n→ Кодты қайталамайсың\n→ Программа ұйымдасқан болады\n→ Бір жерде өзгертсең — бәрі өзгереді\n\nreturn — нәтиже қайтарады\nПараметрлер — функцияға берілетін мәндер`,
+   examples:[{title:"Функция",code:`def salemdese(at):\n    print(f"Сәлем, {at}!")\n\nsalemdese("Арман")\nsalemdese("Аида")`,output:"Сәлем, Арман!\nСәлем, Аида!"}],
+   commonErrors:[{wrong:"def func() (қос нүктесіз)",right:"def func():",note:"Қос нүкте міндетті"}],
+   tasks:[{id:"t1",title:"Квадрат функциясы",desc:"Санның квадратын қайтар",starter:'def kvadrat(san):\n    return san * san\n\nprint(kvadrat(5))\nprint(kvadrat(9))',check:o=>o.includes("25")&&o.includes("81")}],
+   tests:[{type:"choice",q:"Функция жасау кілт сөзі?",opts:["function","func","def","fn"],ans:2},{type:"fill",q:"Мән қайтару: ___ a + b",hint:"Нәтижені қайтару",ans:"return"},{type:"truefalse",q:"Функцияны жасамай тұрып шақыруға болады.",ans:false},{type:"choice",q:"def f(a,b): — a,b нелер?",opts:["Айнымалылар","Параметрлер","Тізімдер","Шарттар"],ans:1},{type:"truefalse",q:"return жоқ функция None қайтарады.",ans:true},{type:"choice",q:"def sq(n):return n*n — sq(6)=?",opts:["12","36","66","қате"],ans:1}]},
+  {id:11,icon:"🎮",xpReward:200,title:"Санды тап ойыны",shortDesc:"Нақты ойын жаз!",
+   theory:`random модулі — кездейсоқ сандар жасайды:\nimport random\nsan = random.randint(1, 100)\n\nОйын алгоритмі:\n1. import random\n2. Кездейсоқ сан жаса (1-100)\n3. Пайдаланушыдан болжам сұра\n4. Аз/Көп/Дұрыс деп хабарла\n5. Тапқанша қайтала\n6. Нешінші болжамда тапқанын шығар`,
+   examples:[{title:"random.randint()",code:`import random\nsan = random.randint(1, 10)\nprint("Кездейсоқ:", san)`,output:"Кездейсоқ: 7"}],
+   commonErrors:[{wrong:"import random ұмыту",right:"import random — бірінші жолда",note:"Модульді импорттауды ұмытпа"}],
+   tasks:[{id:"t1",title:"Болжам тексеру",desc:"maqsat=42, boldzhau=30 → аз/көп/дұрыс",starter:'maqsat = 42\nboldzhau = 30\nif boldzhau < maqsat:\n    print("Аз!")\nelif boldzhau > maqsat:\n    print("Көп!")\nelse:\n    print("Дұрыс!")',check:o=>o.includes("Аз")}],
+   tests:[{type:"choice",q:"Кездейсоқ сан жасайтын модуль?",opts:["math","random","time","os"],ans:1},{type:"fill",q:"1-100: random.___(1,100)",hint:"Бүтін кездейсоқ сан",ans:"randint"},{type:"truefalse",q:"random.randint(1,10) — 10 да шыға алады.",ans:true},{type:"choice",q:"random.randint(5,5)=?",opts:["4","5","6","кездейсоқ"],ans:1},{type:"truefalse",q:"import random — файлдың бас жағында.",ans:true},{type:"choice",q:"Ойын циклі қандай болуы тиіс?",opts:["for","while True+break","if/else","функция"],ans:1}]},
+  {id:12,icon:"🏆",xpReward:300,title:"Финалдық жоба",shortDesc:"Барлық білімді біріктір!",
+   theory:`Мақтаймыз! 11 сабақты аяқтадың! 🎉\n\nФиналдық жобада болуы керек:\n✓ Кем дегенде 3 функция (def)\n✓ Кем дегенде 1 цикл (for немесе while)\n✓ Шарттар (if/elif/else)\n✓ Тізімдер ([])\n✓ Пайдаланушымен диалог\n\nЖоба идеялары:\n🎮 Викторина — сұрақтар мен жауаптар\n📊 Калькулятор — қосымша мүмкіндіктермен\n📚 Оқушылар журналы — бағаларды сақтау`,
+   examples:[{title:"Мини-калькулятор",code:`def qos(a,b): return a+b\ndef al(a,b): return a-b\ndef kobe(a,b): return a*b\n\na,b = 10,3\nprint("+:", qos(a,b))\nprint("-:", al(a,b))\nprint("*:", kobe(a,b))`,output:"+: 13\n-: 7\n*: 30"}],
+   commonErrors:[],
+   tasks:[{id:"t1",title:"Финалдық жоба",desc:"Өзің таңдаған мини-программа жаз (20+ жол)",starter:'# ═══════════════════════\n# Менің финалдық жобам\n# Атым: ...\n# Тақырып: ...\n# ═══════════════════════\n\nprint("Жобаңды осы жерге жаз!")',check:()=>true}],
+   tests:[{type:"choice",q:"Функция жасау кілт сөзі?",opts:["function","def","func","create"],ans:1},{type:"truefalse",q:"Python-да тізім [] жақшамен жасалады.",ans:true},{type:"fill",q:"Кездейсоқ сан үшін: import ___",hint:"Модуль аты",ans:"random"},{type:"choice",q:"range(1,6) неше элемент?",opts:["4","5","6","7"],ans:1},{type:"truefalse",q:"while True: — шексіз цикл жасайды.",ans:true},{type:"choice",q:"12 сабақты аяқтадың! Сен кімсің?",opts:["Жаңадан бастаушы","Орташа","Python Hero 🐍","Хакер"],ans:2}]}
+];
+
+const LEVELS=[
+  {min:0,   name:"Жаңадан бастаушы",color:"#94a3b8",emoji:"🌱"},
+  {min:300, name:"Үйренуші",        color:"#60a5fa",emoji:"📘"},
+  {min:700, name:"Практик",         color:"#34d399",emoji:"💻"},
+  {min:1300,name:"Білгір",          color:"#a78bfa",emoji:"🔮"},
+  {min:2000,name:"Шебер",           color:"#f59e0b",emoji:"⭐"},
+  {min:3000,name:"Про",             color:"#f97316",emoji:"🔥"},
+  {min:4500,name:"Python Hero 🐍",  color:"#ef4444",emoji:"🏆"},
+];
+
+const ACHIEVEMENTS=[
+  {id:"first_run",   icon:"⚡",title:"Алғашқы код!",      desc:"Бірінші рет кодты іске қосты",         xpBonus:25 },
+  {id:"first_lesson",icon:"📖",title:"Бірінші сабақ",     desc:"Бірінші сабақты аяқтады",              xpBonus:50 },
+  {id:"test_ace",    icon:"🎯",title:"Тест шебері",       desc:"Барлық тесттерден 100% алды",           xpBonus:75 },
+  {id:"half_done",   icon:"🌟",title:"Жартысы аяқталды",  desc:"6 сабақты аяқтады",                   xpBonus:100},
+  {id:"loop_master", icon:"🔁",title:"Цикл шебері",       desc:"For және while сабақтарын аяқтады",    xpBonus:80 },
+  {id:"logic_guru",  icon:"🧠",title:"Логика данышпаны",  desc:"Шарттар сабағын аяқтады",              xpBonus:80 },
+  {id:"python_hero", icon:"🏆",title:"Python Hero",       desc:"Барлық 12 сабақты аяқтады!",           xpBonus:300},
+  {id:"speed_run",   icon:"🚀",title:"Жылдам оқушы",      desc:"Бір күнде 3 сабақ аяқтады",           xpBonus:60 },
+  {id:"ai_helper",   icon:"🤖",title:"AI достым",         desc:"AI мұғалімнен 5 сұрақ сұрады",         xpBonus:40 },
+];
+
+// Demo students for teacher panel
+const DEMO_STUDENTS=[
+  {name:"Арман Б.",   xp:350, done:3,  tests:{r:14,t:18}, streak:4, role:"student", className:"7Б"},
+  {name:"Аида М.",    xp:820, done:7,  tests:{r:38,t:42}, streak:9, role:"student", className:"7Б"},
+  {name:"Дамир С.",   xp:220, done:2,  tests:{r:8, t:12}, streak:2, role:"student", className:"8А"},
+  {name:"Жансая Т.",  xp:1100,done:9,  tests:{r:51,t:54}, streak:12,role:"student", className:"7Б"},
+  {name:"Нурлан К.",  xp:540, done:5,  tests:{r:26,t:30}, streak:6, role:"student", className:"8А"},
+  {name:"Мадина Е.",  xp:410, done:4,  tests:{r:20,t:24}, streak:3, role:"student", className:"7Б"},
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let currentUser = null;
+let progress = {completed:[],xp:0,earnedAch:[],testScores:{},streak:1,aiQ:0};
+let currentLessonId = null;
+let currentLessonTab = 'theory';
+let aiChatOpen = false;
+let aiMessages = [];
+let testAnswered = {};
+
+// ═══════════════════════════════════════════════
+// STORAGE HELPERS
+// ═══════════════════════════════════════════════
+const SK='pylearn_users', SK2='pylearn_session', SK3='pylearn_prog_';
+const getUsers=()=>{try{return JSON.parse(localStorage.getItem(SK)||'{}')}catch{return{}}};
+const setUsers=u=>localStorage.setItem(SK,JSON.stringify(u));
+const getSession=()=>{try{return JSON.parse(localStorage.getItem(SK2)||'null')}catch{return null}};
+const setSession=u=>localStorage.setItem(SK2,JSON.stringify(u));
+const clearSession=()=>localStorage.removeItem(SK2);
+const loadProg=uid=>{try{return JSON.parse(localStorage.getItem(SK3+uid)||'null')||{completed:[],xp:0,earnedAch:[],testScores:{},streak:1,aiQ:0}}catch{return{completed:[],xp:0,earnedAch:[],testScores:{},streak:1,aiQ:0}}};
+const saveProg=(uid,d)=>localStorage.setItem(SK3+uid,JSON.stringify(d));
+
+// Seed demo accounts
+function seedDemos(){
+  const users=getUsers();
+  if(!users['demo_student@pylearn.kz']){
+    users['demo_student@pylearn.kz']={id:'demo_s',name:'Арман (Демо)',email:'demo_student@pylearn.kz',role:'student',className:'7Б',passwordHash:btoa('demo123_pylearn')};
+  }
+  if(!users['demo_teacher@pylearn.kz']){
+    users['demo_teacher@pylearn.kz']={id:'demo_t',name:'Текесбаева Н. (Демо)',email:'demo_teacher@pylearn.kz',role:'teacher',className:'',passwordHash:btoa('demo123_pylearn')};
+  }
+  // give demo student some progress
+  if(!localStorage.getItem(SK3+'demo_s')){
+    saveProg('demo_s',{completed:[1,2,3],xp:420,earnedAch:['first_run','first_lesson'],testScores:{1:{r:6,t:6},2:{r:5,t:6}},streak:4,aiQ:2});
+  }
+  setUsers(users);
+}
+
+// ═══════════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════════
+let selectedRole='student';
+function selectRole(role){
+  selectedRole=role;
+  document.querySelectorAll('.role-btn').forEach(b=>b.classList.toggle('selected',b.dataset.role===role));
+  document.getElementById('reg-class-wrap').style.display=role==='student'?'block':'none';
+}
+function switchAuthTab(tab){
+  document.querySelectorAll('.auth-tab').forEach((b,i)=>b.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('login-form').style.display=tab==='login'?'flex':'none';
+  document.getElementById('register-form').style.display=tab==='register'?'flex':'none';
+}
+function showAuthError(id,msg){
+  const el=document.getElementById(id);el.textContent=msg;el.style.display='block';
+  setTimeout(()=>el.style.display='none',4000);
+}
+function doLogin(){
+  const email=document.getElementById('login-email').value.trim().toLowerCase();
+  const pass=document.getElementById('login-pass').value;
+  if(!email||!pass){showAuthError('login-error','Email мен пароль толтыр');return;}
+  const users=getUsers();
+  const user=users[email];
+  if(!user){showAuthError('login-error','Пайдаланушы табылмады');return;}
+  if(user.passwordHash!==btoa(pass+'_pylearn')){showAuthError('login-error','Қате пароль');return;}
+  const{passwordHash,...safe}=user;
+  loginSuccess(safe);
+}
+function doRegister(){
+  const name=document.getElementById('reg-name').value.trim();
+  const email=document.getElementById('reg-email').value.trim().toLowerCase();
+  const pass=document.getElementById('reg-pass').value;
+  const cls=document.getElementById('reg-class').value.trim();
+  if(!name||!email||!pass){showAuthError('reg-error','Барлық өрістерді толтыр');return;}
+  if(pass.length<6){showAuthError('reg-error','Пароль кем дегенде 6 символ болуы керек');return;}
+  const users=getUsers();
+  if(users[email]){showAuthError('reg-error','Бұл email тіркелген');return;}
+  const user={id:Date.now().toString(),name,email,role:selectedRole,className:cls,createdAt:new Date().toISOString(),passwordHash:btoa(pass+'_pylearn')};
+  users[email]=user;setUsers(users);
+  const{passwordHash,...safe}=user;
+  loginSuccess(safe);
+}
+function demoLogin(role){
+  const email=role==='student'?'demo_student@pylearn.kz':'demo_teacher@pylearn.kz';
+  const users=getUsers();const user=users[email];
+  if(!user)return;
+  const{passwordHash,...safe}=user;
+  loginSuccess(safe);
+}
+function loginSuccess(user){
+  currentUser=user;
+  setSession(user);
+  progress=loadProg(user.id);
+  renderApp();
+  showToast(`Сәлем, ${user.name}! 👋`);
+}
+function doLogout(){
+  clearSession();currentUser=null;progress={completed:[],xp:0,earnedAch:[],testScores:{},streak:1,aiQ:0};
+  showScreen('auth');
+  document.getElementById('main-header').style.display='none';
+  document.getElementById('ai-fab').style.display='none';
+  document.getElementById('ai-chat-panel').classList.remove('open');
+  aiChatOpen=false;
+  showToast('Шықтыңыз. Сау болыңыз! 👋');
+}
+
+// ═══════════════════════════════════════════════
+// SCREEN ROUTING
+// ═══════════════════════════════════════════════
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+name);
+  if(el)el.classList.add('active');
+}
+function goToDashboard(){
+  showScreen('dashboard');
+  renderDashboard();
+}
+function goToTeacher(){
+  showScreen('teacher');
+  renderTeacherPanel();
+}
+
+// ═══════════════════════════════════════════════
+// INIT APP AFTER LOGIN
+// ═══════════════════════════════════════════════
+function renderApp(){
+  const h=document.getElementById('main-header');
+  h.style.display='flex';
+  document.getElementById('ai-fab').style.display='flex';
+  // Role chip
+  const chip=document.getElementById('nav-role-chip');
+  chip.className=currentUser.role==='teacher'?'role-chip-teacher':'role-chip-student';
+  chip.textContent=currentUser.role==='teacher'?'👩‍🏫 Мұғалім':'👨‍🎓 Оқушы';
+  // Teacher button
+  document.getElementById('nav-teacher-btn').style.display=currentUser.role==='teacher'?'inline-flex':'none';
+  updateNavStats();
+  if(currentUser.role==='teacher'){goToTeacher();}
+  else{goToDashboard();}
+}
+
+function updateNavStats(){
+  const lvl=getLevel(progress.xp);
+  document.getElementById('nav-xp').textContent='⚡ '+progress.xp+' XP';
+  document.getElementById('nav-streak-val').textContent=progress.streak;
+  document.getElementById('nav-level').innerHTML=`<span style="color:${lvl.color}">${lvl.emoji} ${lvl.name}</span>`;
+}
+
+function getLevel(xp){return LEVELS.filter(l=>xp>=l.min).slice(-1)[0]||LEVELS[0];}
+function getNextLevel(xp){const idx=LEVELS.filter(l=>xp>=l.min).length;return LEVELS[idx]||null;}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD RENDER
+// ═══════════════════════════════════════════════
+function renderDashboard(){
+  const p=progress,xp=p.xp,done=p.completed.length;
+  const pct=Math.round(done/LESSONS.length*100);
+  document.getElementById('welcome-name').textContent=currentUser.name.split(' ')[0];
+  document.getElementById('welcome-progress-text').textContent=pct+'%';
+  document.getElementById('stat-lessons').textContent=done+'/'+LESSONS.length;
+  document.getElementById('stat-xp').textContent=xp;
+  document.getElementById('stat-streak').textContent=p.streak;
+  document.getElementById('stat-ach').textContent=p.earnedAch.length;
+
+  // Level bar
+  const lvl=getLevel(xp),nxt=getNextLevel(xp);
+  const xpInLvl=xp-lvl.min,xpToNxt=nxt?nxt.min-lvl.min:1;
+  const lvlPct=Math.min(100,Math.round(xpInLvl/xpToNxt*100));
+  document.getElementById('dash-level-emoji').textContent=lvl.emoji;
+  document.getElementById('dash-level-name').textContent=lvl.name;
+  document.getElementById('dash-level-next').textContent=nxt?`${xpToNxt-xpInLvl} XP → ${nxt.name}`:'MAX';
+  document.getElementById('dash-level-bar').style.width=lvlPct+'%';
+  document.getElementById('dash-total-prog').textContent=done+'/'+LESSONS.length+' сабақ';
+  document.getElementById('dash-total-bar').style.width=pct+'%';
+  document.getElementById('dash-level-badge').textContent=lvl.emoji+' '+lvl.name;
+
+  renderLessonsGrid();
+  renderSidebar();
+  updateNavStats();
+}
+
+function renderLessonsGrid(){
+  const g=document.getElementById('lessons-grid');g.innerHTML='';
+  LESSONS.forEach((l,i)=>{
+    const done=progress.completed.includes(l.id);
+    const isNext=!done&&progress.completed.length===i;
+    const locked=i>progress.completed.length;
+    const score=progress.testScores[l.id];
+    const div=document.createElement('div');
+    div.className='lesson-card'+(done?' done':isNext?' next':locked?' locked':'');
+    div.style.animationDelay=(i*0.04)+'s';
+    div.onclick=()=>!locked&&openLesson(l.id);
+    div.innerHTML=`
+      <div style="display:flex;justify-content:space-between;margin-bottom:7px">
+        <span style="font-size:24px">${locked?'🔒':l.icon}</span>
+        <div style="display:flex;gap:4px;align-items:center">
+          ${done?'<span style="font-size:13px">✅</span>':''}
+          ${isNext?'<span class="badge badge-green" style="font-size:10px">Жалғастыр</span>':''}
+        </div>
+      </div>
+      <div class="lesson-num">${l.id}-САБАҚ</div>
+      <div class="lesson-title">${l.title}</div>
+      <div class="lesson-desc">${l.shortDesc}</div>
+      <div class="lesson-footer">
+        <span class="xp-pill" style="font-size:11px">+${l.xpReward}</span>
+        ${score?`<span style="font-size:10px;color:var(--text3)">📝 ${score.r}/${score.t}</span>`:''}
+      </div>`;
+    g.appendChild(div);
+  });
+}
+
+function renderSidebar(){
+  // Levels
+  const sl=document.getElementById('sidebar-levels');sl.innerHTML='';
+  const xp=progress.xp;
+  LEVELS.forEach((l,i)=>{
+    const earned=xp>=l.min;
+    const div=document.createElement('div');
+    div.style.cssText=`display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);opacity:${earned?1:.3}`;
+    div.innerHTML=`<span style="font-size:18px">${l.emoji}</span><div style="flex:1"><div style="font-size:12px;font-weight:700;color:${l.color}">${l.name}</div><div style="font-size:11px;color:var(--text3)">${l.min} XP</div></div>${earned?'<span class="badge badge-green">✓</span>':''}`;
+    sl.appendChild(div);
+    if(i<LEVELS.length-1){div.style.borderBottom='1px solid var(--border)';}
+  });
+
+  // Achievements
+  const sa=document.getElementById('sidebar-achievements');sa.innerHTML='';
+  ACHIEVEMENTS.slice(0,6).forEach(a=>{
+    const earned=progress.earnedAch.includes(a.id);
+    const div=document.createElement('div');
+    div.className='ach-item'+(earned?'':' ach-locked');
+    div.innerHTML=`<span class="ach-icon">${a.icon}</span><div class="ach-info"><div class="ach-name">${a.title}</div><div class="ach-desc">${a.desc}</div></div>${earned?`<span class="xp-pill" style="font-size:10px">+${a.xpBonus}</span>`:''}`;
+    sa.appendChild(div);
+  });
+
+  // Streak calendar
+  const sd=document.getElementById('streak-days'),sl2=document.getElementById('streak-labels');
+  sd.innerHTML='';sl2.innerHTML='';
+  const days=['Дс','Сс','Ср','Бс','Жм','Сб','Жк'];
+  days.forEach((_,i)=>{
+    const d=document.createElement('div');d.className='streak-day'+(i<progress.streak?' active':' inactive');
+    d.textContent=i<progress.streak?'🔥':'';sd.appendChild(d);
+    const l=document.createElement('div');l.className='streak-day-label';l.textContent=days[i];sl2.appendChild(l);
+  });
+  document.getElementById('streak-text').textContent=progress.streak+' күн үздіксіз оқу! 💪';
+}
+
+// ═══════════════════════════════════════════════
+// LESSON
+// ═══════════════════════════════════════════════
+function openLesson(id){
+  currentLessonId=id;
+  testAnswered={};
+  const l=LESSONS.find(x=>x.id===id);
+  const idx=LESSONS.findIndex(x=>x.id===id);
+  const done=progress.completed.includes(id);
+  const score=progress.testScores[id];
+
+  document.getElementById('lesson-header-icon').textContent=l.icon;
+  document.getElementById('lesson-header-title').textContent=l.title;
+  document.getElementById('lesson-xp-pill').textContent='+'+l.xpReward+' XP';
+  document.getElementById('lesson-done-badge').style.display=done?'inline-flex':'none';
+  document.getElementById('lesson-test-score').textContent=score?`📝 ${score.r}/${score.t}`:'';
+  document.getElementById('lesson-progress-fill').style.width=Math.round((idx+1)/LESSONS.length*100)+'%';
+
+  renderTheory(l);
+  renderExamples(l);
+  renderTasks(l);
+  renderTests(l);
+  switchLessonTab('theory');
+  showScreen('lesson');
+}
+
+function switchLessonTab(tab){
+  currentLessonTab=tab;
+  document.querySelectorAll('.ltab').forEach((b,i)=>b.classList.toggle('active',['theory','examples','tasks','tests'][i]===tab));
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+}
+
+function renderTheory(l){
+  const el=document.getElementById('tab-theory');
+  let html=`<div class="card" style="margin-bottom:16px;animation:fadeUp .3s ease"><p class="theory-text">${esc(l.theory)}</p></div>`;
+  if(l.commonErrors.length){
+    html+=`<div class="card" style="border-color:rgba(244,63,94,.2);background:rgba(244,63,94,.03)">
+      <div style="font-size:13px;font-weight:800;color:var(--red);margin-bottom:14px">⚠️ Жиі кездесетін қателер</div>`;
+    l.commonErrors.forEach((e,i)=>{
+      html+=`<div style="margin-bottom:${i<l.commonErrors.length-1?'16px':'0'};${i>0?'border-top:1px solid var(--border);padding-top:14px':''}">
+        <div class="error-grid">
+          <div class="error-box error-wrong"><div class="error-label" style="color:var(--red)">✗ Бұрыс:</div><div class="code-block" style="color:#f85149;font-size:12px">${esc(e.wrong)}</div></div>
+          <div class="error-box error-right"><div class="error-label" style="color:var(--green)">✓ Дұрыс:</div><div class="code-block" style="color:#7ee787;font-size:12px">${esc(e.right)}</div></div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:6px;font-style:italic">💡 ${esc(e.note)}</p></div>`;
+    });
+    html+='</div>';
+  }
+  el.innerHTML=html;
+}
+
+function renderExamples(l){
+  const el=document.getElementById('tab-examples');
+  el.innerHTML=l.examples.map((e,i)=>`
+    <div class="card" style="margin-bottom:14px;animation:fadeUp .3s ease ${i*.08}s both">
+      <div style="font-size:14px;font-weight:800;margin-bottom:12px">${esc(e.title)}</div>
+      <div class="code-block" style="margin-bottom:10px">${esc(e.code)}</div>
+      <div class="run-output run-ok">
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:var(--mono)">▶ Нәтиже:</div>
+        <pre style="font-family:var(--mono);font-size:13px;color:#7ee787;white-space:pre-wrap;margin:0">${esc(e.output)}</pre>
+      </div>
+    </div>`).join('');
+}
+
+function renderTasks(l){
+  const el=document.getElementById('tab-tasks');
+  el.innerHTML=l.tasks.map((t,i)=>`
+    <div class="card" style="margin-bottom:20px;animation:fadeUp .3s ease ${i*.08}s both" id="task-card-${l.id}-${t.id}">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px">
+        <span style="background:var(--bg4);width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:var(--accent);flex-shrink:0">${i+1}</span>
+        <div><div style="font-size:14px;font-weight:800">${esc(t.title)}</div><div style="font-size:12px;color:var(--text2)">${esc(t.desc)}</div></div>
+      </div>
+      <textarea class="inp-code" id="code-${l.id}-${t.id}" rows="8" spellcheck="false" autocomplete="off">${esc(t.starter)}</textarea>
+      <div class="editor-actions">
+        <button class="btn btn-primary" onclick="runCode('${l.id}','${t.id}')">▶ Іске қос</button>
+        <button class="btn btn-ghost" onclick="aiCheckCode('${l.id}','${t.id}')"><span id="ai-check-spinner-${l.id}-${t.id}" style="display:none"><span class="spinner"></span></span><span id="ai-check-label-${l.id}-${t.id}">🤖 AI тексер</span></button>
+        <button class="btn btn-ghost" onclick="getHint('${l.id}','${t.id}')" style="margin-left:auto">💡 Кеңес</button>
+      </div>
+      <div id="output-${l.id}-${t.id}" style="display:none" class="run-output" style="margin-top:10px"></div>
+      <div id="hint-${l.id}-${t.id}" style="display:none;margin-top:10px;padding:14px;background:rgba(245,158,11,.06);border-radius:var(--r2);border:1px solid rgba(245,158,11,.2)"></div>
+      <div id="aicheck-${l.id}-${t.id}" style="display:none;margin-top:10px"></div>
+    </div>`).join('');
+}
+
+function renderTests(l){
+  const el=document.getElementById('tab-tests');
+  let html=l.tests.map((q,i)=>buildTestQ(q,i,l.id)).join('');
+  html+=`<div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap" id="lesson-finish-row">
+    ${!progress.completed.includes(l.id)?`<button class="btn btn-primary btn-lg" onclick="finishLesson()">✓ Сабақты аяқта +${l.xpReward} XP</button>`:`<div style="text-align:center"><div style="font-size:28px">🎉</div><div style="font-size:14px;font-weight:800;color:var(--green);margin-top:6px">Сабақ аяқталды!</div></div>`}
+    <button class="btn btn-ghost btn-lg" onclick="goToDashboard()">Артқа</button>
+  </div>`;
+  el.innerHTML=html;
+}
+
+function buildTestQ(q,i,lid){
+  const tColors={choice:{bg:'rgba(59,130,246,.1)',color:'var(--blue)',label:'Таңдамалы'},truefalse:{bg:'rgba(245,158,11,.1)',color:'var(--yellow)',label:'Дұрыс/Бұрыс'},fill:{bg:'rgba(16,185,129,.1)',color:'var(--green)',label:'Толтыру'}};
+  const tc=tColors[q.type];
+  let optsHtml='';
+  if(q.type==='choice'){
+    optsHtml='<div class="choice-opts">'+q.opts.map((o,oi)=>`<div class="choice-opt" id="opt-${lid}-${i}-${oi}" onclick="selectOpt(${i},'${lid}',${oi},${q.opts.length})"><span class="opt-letter">${String.fromCharCode(65+oi)}</span>${esc(o)}</div>`).join('')+'</div>';
+  }else if(q.type==='truefalse'){
+    optsHtml=`<div class="tf-opts"><div class="tf-opt" id="tf-${lid}-${i}-0" onclick="selectTF(${i},'${lid}',0)">✓ Дұрыс</div><div class="tf-opt" id="tf-${lid}-${i}-1" onclick="selectTF(${i},'${lid}',1)">✗ Бұрыс</div></div>`;
+  }else{
+    optsHtml=`<div class="fill-row"><input class="inp" id="fill-${lid}-${i}" placeholder="${q.hint||'Жауапты жаз...'}" style="width:180px;font-family:var(--mono)" onkeydown="if(event.key==='Enter')checkFill(${i},'${lid}')"/><div id="fill-ans-${lid}-${i}" style="font-size:13px;color:var(--text3)"></div></div>`;
+  }
+  return `<div class="test-q" id="testq-${lid}-${i}" style="animation-delay:${i*.05}s">
+    <div class="q-meta">
+      <span class="q-num">${i+1}</span>
+      <span class="q-type" style="background:${tc.bg};color:${tc.color}">${tc.label}</span>
+    </div>
+    <div class="q-text">${esc(q.q)}</div>
+    ${optsHtml}
+    ${q.type==='choice'||q.type==='truefalse'?`<div style="margin-top:12px"><button class="btn btn-primary btn-sm" onclick="${q.type==='choice'?`submitChoice(${i},'${lid}')`:`submitTF(${i},'${lid}')`}">Тексеру</button></div>`:`<div style="margin-top:10px"><button class="btn btn-primary btn-sm" onclick="checkFill(${i},'${lid}')">Тексеру</button></div>`}
+    <div class="q-result" id="qres-${lid}-${i}"></div>
+    <div id="aifb-${lid}-${i}"></div>
+  </div>`;
+}
+
+let testSelections={};
+function selectOpt(qi,lid,oi,len){
+  if(testAnswered[`${lid}-${qi}`])return;
+  testSelections[`${lid}-${qi}`]=oi;
+  for(let k=0;k<len;k++){
+    const el=document.getElementById(`opt-${lid}-${qi}-${k}`);
+    if(el)el.classList.toggle('selected',k===oi);
+  }
+}
+function selectTF(qi,lid,v){
+  if(testAnswered[`${lid}-${qi}`])return;
+  testSelections[`${lid}-${qi}`]=v;
+  document.getElementById(`tf-${lid}-${qi}-0`)?.classList.toggle('selected',v===0);
+  document.getElementById(`tf-${lid}-${qi}-1`)?.classList.toggle('selected',v===1);
+}
+function submitChoice(qi,lid){
+  const q=LESSONS.find(l=>l.id==lid).tests[qi];
+  const sel=testSelections[`${lid}-${qi}`];
+  if(sel===undefined){showToast('Жауапты таңда!');return;}
+  const ok=sel===q.ans;
+  lockTestQ(qi,lid);
+  // highlight
+  q.opts.forEach((_,i)=>{
+    const el=document.getElementById(`opt-${lid}-${qi}-${i}`);
+    if(!el)return;
+    el.classList.add('locked');
+    if(i===q.ans)el.classList.add('correct-ans');
+    else if(i===sel&&!ok)el.classList.add('wrong-ans');
+  });
+  showQResult(qi,lid,ok,ok?'':q.opts[q.ans]);
+  recordTestAnswer(lid,qi,ok);
+}
+function submitTF(qi,lid){
+  const q=LESSONS.find(l=>l.id==lid).tests[qi];
+  const sel=testSelections[`${lid}-${qi}`];
+  if(sel===undefined){showToast('Жауапты таңда!');return;}
+  const correctIdx=q.ans?0:1;
+  const ok=sel===correctIdx;
+  lockTestQ(qi,lid);
+  [0,1].forEach(i=>{
+    const el=document.getElementById(`tf-${lid}-${qi}-${i}`);
+    if(!el)return;
+    el.classList.add('locked');
+    if(i===correctIdx)el.classList.add('correct-ans');
+    else if(i===sel&&!ok)el.classList.add('wrong-ans');
+  });
+  showQResult(qi,lid,ok,ok?'':(q.ans?'Дұрыс':'Бұрыс'));
+  recordTestAnswer(lid,qi,ok);
+}
+function checkFill(qi,lid){
+  const q=LESSONS.find(l=>l.id==lid).tests[qi];
+  const val=document.getElementById(`fill-${lid}-${qi}`)?.value.trim()||'';
+  if(!val){showToast('Жауапты жаз!');return;}
+  const ok=val.toLowerCase()===q.ans.toLowerCase();
+  lockTestQ(qi,lid);
+  const inp=document.getElementById(`fill-${lid}-${qi}`);
+  if(inp){inp.disabled=true;inp.style.borderColor=ok?'rgba(16,185,129,.5)':'rgba(244,63,94,.5)';}
+  if(!ok){const ans=document.getElementById(`fill-ans-${lid}-${qi}`);if(ans)ans.innerHTML=`<span style="color:var(--red)">Дұрысы: <code style="font-family:var(--mono);background:var(--bg4);padding:1px 5px;border-radius:4px">${esc(q.ans)}</code></span>`;}
+  showQResult(qi,lid,ok,ok?'':q.ans);
+  recordTestAnswer(lid,qi,ok);
+}
+function lockTestQ(qi,lid){testAnswered[`${lid}-${qi}`]=true;}
+function showQResult(qi,lid,ok,correctAns){
+  const el=document.getElementById(`qres-${lid}-${qi}`);
+  if(!el)return;
+  el.className='q-result '+(ok?'ok':'err');
+  el.textContent=ok?'✓ Дұрыс! +10 XP':'✗ Бұрыс — AI түсіндіруді оқы';
+  if(!ok){
+    const q=LESSONS.find(l=>l.id==lid).tests[qi];
+    fetchAIFeedback(qi,lid,q,correctAns);
+  }
+}
+async function fetchAIFeedback(qi,lid,q,correctAns){
+  const el=document.getElementById(`aifb-${lid}-${qi}`);
+  if(!el)return;
+  el.innerHTML=`<div class="ai-fb"><div class="ai-fb-head"><span>🤖</span><span class="ai-fb-title">AI Мұғалімнің түсіндіруі</span></div><div style="display:flex;align-items:center;gap:8px;padding:8px 0"><div class="spinner"></div><span style="font-size:13px;color:var(--text2)">Түсіндіруде...</span></div></div>`;
+  try{
+    const raw=await callAI(`Сұрақ: ${q.q}\nДұрыс жауап: ${correctAns}\n\nБұл дұрыс жауап неге дұрыс екенін Қазақ тілінде қысқаша түсіндір (2-3 сөйлем). Соңында есте сақтауға бір кеңес бер. JSON форматында:\n{"explanation":"...","memory_tip":"..."}`);
+    let data;try{data=JSON.parse(raw.replace(/```json|```/g,'').trim());}catch{data={explanation:raw,memory_tip:''};}
+    el.innerHTML=`<div class="ai-fb"><div class="ai-fb-head"><span>🤖</span><span class="ai-fb-title">AI Мұғалімнің түсіндіруі</span></div><p>${esc(data.explanation||raw)}</p>${data.memory_tip?`<div class="tip-box">💡 ${esc(data.memory_tip)}</div>`:''}</div>`;
+  }catch{el.innerHTML=`<div class="ai-fb"><p style="color:var(--text3);font-size:13px">AI қолжетімді емес. Теорияны қайта оқып көр! 📚</p></div>`;}
+}
+function recordTestAnswer(lid,qi,ok){
+  if(ok)earnXP(10,'test');
+  const key=String(lid);
+  if(!progress.testScores[key])progress.testScores[key]={r:0,t:0};
+  progress.testScores[key].t++;
+  if(ok)progress.testScores[key].r++;
+  saveState();
+  const l=LESSONS.find(x=>x.id==lid);
+  if(progress.testScores[key].t===l.tests.length&&progress.testScores[key].r===l.tests.length){
+    giveAch('test_ace');earnXP(l.tests.length*5,'test_ace');
+  }
+}
+function finishLesson(){
+  const lid=currentLessonId;
+  if(progress.completed.includes(lid))return;
+  const l=LESSONS.find(x=>x.id===lid);
+  progress.completed.push(lid);
+  earnXP(l.xpReward,'lesson');
+  showToast(`🎉 Сабақ аяқталды! +${l.xpReward} XP`);
+  giveAch('first_lesson');
+  if(progress.completed.length>=6)giveAch('half_done');
+  if(progress.completed.includes(7)&&progress.completed.includes(8))giveAch('loop_master');
+  if(progress.completed.includes(6))giveAch('logic_guru');
+  if(progress.completed.length>=12)giveAch('python_hero');
+  saveState();
+  document.getElementById('lesson-done-badge').style.display='inline-flex';
+  document.getElementById('lesson-finish-row').innerHTML=`<div style="text-align:center"><div style="font-size:28px">🎉</div><div style="font-size:14px;font-weight:800;color:var(--green);margin-top:6px">Сабақ аяқталды!</div></div><button class="btn btn-ghost btn-lg" onclick="goToDashboard()">Артқа</button>`;
+}
+
+// ═══════════════════════════════════════════════
+// CODE EXECUTION SANDBOX
+// ═══════════════════════════════════════════════
+function runPython(code){
+  try{
+    const lines=code.split('\n'),output=[],vars={};
+    const evalE=e=>{
+      e=e.trim();
+      if(e==='True')return true;if(e==='False')return false;if(e==='None')return null;
+      const sm=e.match(/^(["'])(.*)\1$/);if(sm)return sm[2];
+      const fm=e.match(/^f(["'])(.*)\1$/);if(fm)return fm[2].replace(/\{([^}]+)\}/g,(_,v)=>{const r=evalE(v.trim());return r!==undefined?r:v;});
+      if(e.includes('**')){const p=e.split('**');return Math.pow(Number(evalE(p[0])),Number(evalE(p[1])));}
+      const mm=e.match(/^(.+?)\s*%\s*(.+)$/);if(mm)return Number(evalE(mm[1]))%Number(evalE(mm[2]));
+      const idm=e.match(/^(.+?)\s*\/\/\s*(.+)$/);if(idm)return Math.floor(Number(evalE(idm[1]))/Number(evalE(idm[2])));
+      const am=e.match(/^(.+?)\s*([+\-*/])\s*(.+)$/);
+      if(am){const a=evalE(am[1]),b=evalE(am[3]),op=am[2];if(typeof a==='string'||typeof b==='string'){if(op==='+')return String(a)+String(b);}const na=Number(a),nb=Number(b);if(op==='+')return na+nb;if(op==='-')return na-nb;if(op==='*')return na*nb;if(op==='/')return nb!==0?na/nb:'ZeroDivisionError';}
+      const nm=e.match(/^-?\d+\.?\d*$/);if(nm)return parseFloat(e);
+      const fnm=e.match(/^(\w+)\((.*)?\)$/);
+      if(fnm){const fn=fnm[1],arg=fnm[2]?evalE(fnm[2]):undefined;
+        if(fn==='int')return Math.trunc(Number(arg));if(fn==='float')return parseFloat(arg);
+        if(fn==='str')return String(arg);if(fn==='len')return typeof arg==='string'?arg.length:0;
+        if(fn==='abs')return Math.abs(Number(arg));if(fn==='round')return Math.round(Number(arg));
+        if(fn==='type'){const v=evalE(fnm[2]);if(typeof v==='boolean')return"<class 'bool'>";if(typeof v==='number'&&Number.isInteger(v))return"<class 'int'>";if(typeof v==='number')return"<class 'float'>";return"<class 'str'>";}
+      }
+      if(e in vars)return vars[e];return e;
+    };
+    let i=0;
+    while(i<lines.length){
+      const raw=lines[i],line=raw.trim();i++;
+      if(!line||line.startsWith('#')||line.startsWith('import')||line.startsWith('def ')||line.startsWith('class '))continue;
+      if(line.startsWith('print(')){
+        const inner=line.slice(6,line.lastIndexOf(')')).trim();
+        if(!inner){output.push('');continue;}
+        const parts=inner.split(/,\s*/);
+        output.push(parts.map(p=>{const v=evalE(p.trim());return v!==undefined?String(v):p.trim();}).join(' '));continue;
+      }
+      const aug=line.match(/^([a-zA-Z_]\w*)\s*(\+=|-=|\*=|\/=)\s*(.+)$/);
+      if(aug){const[,n,op,vs]=aug,cur=vars[n]??0,val=evalE(vs);
+        if(op==='+=')vars[n]=Number(cur)+Number(val);else if(op==='-=')vars[n]=Number(cur)-Number(val);
+        else if(op==='*=')vars[n]=Number(cur)*Number(val);else if(op==='/=')vars[n]=Number(cur)/Number(val);continue;}
+      const asn=line.match(/^([a-zA-Z_]\w*)\s*=\s*(.+)$/);
+      if(asn){vars[asn[1]]=evalE(asn[2]);continue;}
+      if(line.startsWith('for ')&&line.includes('range(')){
+        const fm=line.match(/for\s+(\w+)\s+in\s+range\(([^)]+)\)/);
+        if(fm){
+          const vn=fm[1],args=fm[2].split(',').map(x=>Number(evalE(x.trim())));
+          const st=args.length>=2?args[0]:0,en=args.length>=2?args[1]:args[0],sp=args.length>=3?args[2]:1;
+          const body=[];
+          while(i<lines.length&&(lines[i].startsWith('    ')||lines[i].startsWith('\t'))){body.push(lines[i].trim());i++;}
+          for(let k=st;(sp>0?k<en:k>en)&&output.length<100;k+=sp){
+            vars[vn]=k;
+            for(const bl of body){
+              if(bl.startsWith('print(')){const inn=bl.slice(6,bl.lastIndexOf(')')).trim();const ps=inn.split(/,\s*/);output.push(ps.map(p=>{const v=evalE(p.trim());return v!==undefined?String(v):p;}).join(' '));}
+            }
+          }
+        }continue;
+      }
+      if(line.startsWith('if ')&&line.endsWith(':')){
+        const body=[];
+        while(i<lines.length&&(lines[i].startsWith('    ')||lines[i].startsWith('\t'))){body.push(lines[i].trim());i++;}
+        const cond=line.slice(3,-1).trim();let res=false;
+        try{const cm=cond.match(/^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/);
+          if(cm){const a=evalE(cm[1]),b=evalE(cm[3]),na=isNaN(Number(a))?a:Number(a),nb=isNaN(Number(b))?b:Number(b);
+            if(cm[2]==='==')res=na==nb;else if(cm[2]==='!=')res=na!=nb;else if(cm[2]==='>')res=na>nb;else if(cm[2]==='<')res=na<nb;else if(cm[2]==='>=')res=na>=nb;else if(cm[2]==='<=')res=na<=nb;}}catch{}
+        if(res){for(const bl of body){if(bl.startsWith('print(')){const inn=bl.slice(6,bl.lastIndexOf(')')).trim();const ps=inn.split(/,\s*/);output.push(ps.map(p=>{const v=evalE(p.trim());return v!==undefined?String(v):p;}).join(' '));}}}
+        continue;
+      }
+    }
+    return{ok:true,output:output.join('\n')||'✓ Код орындалды (шығыс жоқ)'};
+  }catch(e){return{ok:false,output:'⚠️ Қате: '+e.message};}
+}
+
+function runCode(lid,tid){
+  const code=document.getElementById(`code-${lid}-${tid}`)?.value||'';
+  const result=runPython(code);
+  const el=document.getElementById(`output-${lid}-${tid}`);
+  el.style.display='block';
+  el.className='run-output '+(result.ok?'run-ok':'run-err');
+  el.innerHTML=`<div style="font-size:11px;color:var(--text3);margin-bottom:4px;font-family:var(--mono)">${result.ok?'▶ Нәтиже:':'⚠️ Қате:'}</div><pre style="font-family:var(--mono);font-size:13px;color:${result.ok?'#7ee787':'#f85149'};white-space:pre-wrap;margin:0">${esc(result.output)}</pre>`;
+  earnXP(15,'code_run');giveAch('first_run');
+  // Check task
+  const l=LESSONS.find(x=>x.id==lid);
+  const t=l?.tasks.find(x=>x.id===tid);
+  if(t&&result.ok&&t.check(result.output)){
+    earnXP(25,'task');showToast('✓ Тапсырма орындалды! +25 XP 🎉');
+  }
+}
+
+async function aiCheckCode(lid,tid){
+  const code=document.getElementById(`code-${lid}-${tid}`)?.value||'';
+  const outEl=document.getElementById(`output-${lid}-${tid}`);
+  const out=outEl?.style.display!=='none'?outEl?.querySelector('pre')?.textContent||'':'';
+  const l=LESSONS.find(x=>x.id==lid),t=l?.tasks.find(x=>x.id===tid);
+  const sp=document.getElementById(`ai-check-spinner-${lid}-${tid}`);
+  const lb=document.getElementById(`ai-check-label-${lid}-${tid}`);
+  if(sp)sp.style.display='inline-block';if(lb)lb.textContent='Тексеруде...';
+  const el=document.getElementById(`aicheck-${lid}-${tid}`);
+  el.style.display='block';el.innerHTML=`<div style="display:flex;align-items:center;gap:8px;padding:14px;background:var(--bg3);border-radius:var(--r2)"><div class="spinner"></div><span style="font-size:13px;color:var(--text2)">AI мұғалім кодты тексеруде...</span></div>`;
+  try{
+    const raw=await callAI(`Тапсырма: ${t?.desc||'Python тапсырмасы'}\nОқушы коды:\n\`\`\`python\n${code}\n\`\`\`\nШығыс: ${out||'(жоқ)'}\n\nТексер және JSON форматында Қазақ тілінде жауап бер:\n{"status":"excellent|good|has_errors|needs_improvement","score":0-100,"what_is_good":"...","errors":[],"how_to_fix":"...","encouragement":"..."}\nТЕК JSON.`);
+    let d;try{d=JSON.parse(raw.replace(/```json|```/g,'').trim());}catch{d={status:'good',score:75,what_is_good:raw,errors:[],how_to_fix:'',encouragement:'Жақсы жұмыс!'};}
+    const colors={excellent:{bg:'rgba(16,185,129,.07)',border:'rgba(16,185,129,.25)',text:'var(--green)',icon:'🌟',label:'Өте жақсы!'},good:{bg:'rgba(59,130,246,.07)',border:'rgba(59,130,246,.25)',text:'var(--blue)',icon:'👍',label:'Жақсы!'},has_errors:{bg:'rgba(244,63,94,.07)',border:'rgba(244,63,94,.25)',text:'var(--red)',icon:'🔧',label:'Қателер бар'},needs_improvement:{bg:'rgba(245,158,11,.07)',border:'rgba(245,158,11,.25)',text:'var(--yellow)',icon:'💪',label:'Жақсарту керек'}};
+    const c=colors[d.status]||colors.good;
+    el.innerHTML=`<div style="padding:16px;border-radius:var(--r);background:${c.bg};border:1px solid ${c.border}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="display:flex;gap:8px;align-items:center"><span style="font-size:18px">${c.icon}</span><span style="font-weight:800;color:${c.text};font-size:14px">${c.label}</span></div>
+        ${d.score!==undefined?`<div style="background:var(--bg4);padding:3px 12px;border-radius:999px;font-weight:800;color:${c.text};font-size:15px">${d.score}<span style="font-size:11px;color:var(--text3)">/100</span></div>`:''}
+      </div>
+      ${d.what_is_good?`<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:4px">✓ Жақсы жақтары:</div><p style="font-size:13px;color:var(--text2);line-height:1.65">${esc(d.what_is_good)}</p></div>`:''}
+      ${d.errors&&d.errors.length?`<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:4px">⚠️ Қателер:</div>${d.errors.map(e=>`<div style="font-size:13px;color:var(--text2);padding-left:12px;border-left:2px solid var(--red);margin-bottom:4px">${esc(e)}</div>`).join('')}</div>`:''}
+      ${d.how_to_fix?`<div style="margin-bottom:10px"><div style="font-size:12px;font-weight:700;color:var(--blue);margin-bottom:4px">🔧 Түзету жолы:</div><p style="font-size:13px;color:var(--text2);line-height:1.65">${esc(d.how_to_fix)}</p></div>`:''}
+      ${d.encouragement?`<div style="padding:8px 12px;background:rgba(91,94,244,.08);border-radius:7px;border-left:2px solid var(--accent);font-size:13px;font-style:italic;line-height:1.6;color:var(--text)">🌟 ${esc(d.encouragement)}</div>`:''}
+    </div>`;
+    if(d.score>=80)earnXP(20,'ai_check');
+  }catch{el.innerHTML=`<div style="padding:14px;background:var(--bg3);border-radius:var(--r2);font-size:13px;color:var(--text3)">AI қолжетімді емес. Кейінірек қайталап көр.</div>`;}
+  if(sp)sp.style.display='none';if(lb)lb.textContent='🤖 AI тексер';
+}
+
+async function getHint(lid,tid){
+  const code=document.getElementById(`code-${lid}-${tid}`)?.value||'';
+  const l=LESSONS.find(x=>x.id==lid),t=l?.tasks.find(x=>x.id===tid);
+  const el=document.getElementById(`hint-${lid}-${tid}`);
+  el.style.display='block';
+  el.innerHTML=`<div style="display:flex;gap:8px;align-items:center"><span>💡</span><span style="font-size:12px;font-weight:700;color:var(--yellow)">AI Кеңесі</span><div class="spinner"></div></div>`;
+  try{
+    const hint=await callAI(`Тапсырма: ${t?.desc}\nОқушы коды:\n\`\`\`python\n${code}\n\`\`\`\n\nОқушыға ТОЛЫҚ жауап бермей, 2-3 сөйлеммен бағыт бер. Тек бір нақты кеңес. Қазақ тілінде.`);
+    el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span>💡</span><span style="font-size:12px;font-weight:700;color:var(--yellow)">AI Кеңесі</span></div><p style="font-size:13px;color:var(--text2);line-height:1.65">${esc(hint)}</p>`;
+  }catch{el.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span>💡</span><span style="font-size:12px;font-weight:700;color:var(--yellow)">Кеңес</span></div><p style="font-size:13px;color:var(--text2)">Теорияны қайта оқып, мысалдарды қара! 📚</p>`;}
+}
+
+// ═══════════════════════════════════════════════
+// AI CHAT
+// ═══════════════════════════════════════════════
+function toggleAIChat(){
+  aiChatOpen=!aiChatOpen;
+  document.getElementById('ai-chat-panel').classList.toggle('open',aiChatOpen);
+  if(aiChatOpen){document.getElementById('ai-input').focus();document.getElementById('ai-suggestions').style.display=aiMessages.length<=1?'flex':'none';}
+}
+
+async function sendAIMessage(){
+  const inp=document.getElementById('ai-input');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  document.getElementById('ai-suggestions').style.display='none';
+  addChatMsg('user',msg);
+  addChatLoading();
+  try{
+    const lvl=getLevel(progress.xp).name;
+    const sys=`Сен PyLearn KZ платформасының AI мұғаліміcің. Қазақстанда 6-11 сынып оқушыларына Python үйретесің. Оқушы деңгейі: ${lvl}. Барлықты Қазақ тілінде, қарапайым тілде, мысалдармен түсіндір. Python кодын \`\`\`python блогына сал.`;
+    aiMessages.push({role:'user',content:msg});
+    const reply=await callAI(msg,sys,aiMessages.slice(-5,-1));
+    removeChatLoading();
+    addChatMsg('ai',reply);
+    aiMessages.push({role:'assistant',content:reply});
+    earnXP(5,'ai_q');
+    progress.aiQ=(progress.aiQ||0)+1;
+    if(progress.aiQ>=5)giveAch('ai_helper');
+    saveState();
+  }catch{removeChatLoading();addChatMsg('ai','Кешіріңіз, AI қолжетімді емес. Кейінірек қайталаңыз. 🙏');}
+}
+
+function sendSuggestion(el){
+  document.getElementById('ai-input').value=el.textContent;
+  sendAIMessage();
+}
+
+function addChatMsg(role,content){
+  const wrap=document.getElementById('ai-messages');
+  const div=document.createElement('div');
+  div.className=role==='user'?'msg-user':'msg-ai';
+  if(role==='user'){
+    div.innerHTML=`<div class="bubble-user">${esc(content)}</div>`;
+  }else{
+    div.innerHTML=`<div class="ai-avatar" style="width:28px;height:28px;font-size:13px;flex-shrink:0;margin-top:2px">🤖</div><div class="bubble-ai">${formatAI(content)}</div>`;
+  }
+  wrap.appendChild(div);
+  wrap.scrollTop=wrap.scrollHeight;
+}
+function addChatLoading(){
+  const wrap=document.getElementById('ai-messages');
+  const div=document.createElement('div');div.className='msg-ai';div.id='ai-loading-msg';
+  div.innerHTML=`<div class="ai-avatar" style="width:28px;height:28px;font-size:13px;flex-shrink:0">🤖</div><div class="ai-loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>`;
+  wrap.appendChild(div);wrap.scrollTop=wrap.scrollHeight;
+}
+function removeChatLoading(){document.getElementById('ai-loading-msg')?.remove();}
+function formatAI(t){
+  return t.replace(/```python\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/```\n?([\s\S]*?)```/g,'<pre>$1</pre>').replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br/>');
+}
+
+// ═══════════════════════════════════════════════
+// AI API CALL (Anthropic)
+// ═══════════════════════════════════════════════
+async function callAI(userMsg,systemPrompt=null,history=[]){
+  const msgs=[...history,{role:'user',content:userMsg}];
+  const body={model:'claude-sonnet-4-20250514',max_tokens:1000,messages:msgs};
+  if(systemPrompt)body.system=systemPrompt;
+  else body.system='Сен Қазақстандағы Python мұғаліміне арналған AI-сың. Барлық жауаптарды Қазақ тілінде бер. Қарапайым тілде сөйле.';
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!resp.ok)throw new Error('AI API error '+resp.status);
+  const data=await resp.json();
+  return data.content?.[0]?.text||'';
+}
+
+// ═══════════════════════════════════════════════
+// GAMES
+// ═══════════════════════════════════════════════
+function openGame(type){
+  const modal=document.getElementById('game-modal'),gc=document.getElementById('game-content'),gt=document.getElementById('game-title');
+  modal.classList.add('open');
+  if(type==='match'){gt.textContent='🎯 Код сәйкестігі';gc.innerHTML=buildMatchGame();}
+  else if(type==='bug'){gt.textContent='🐛 Қате аулау';gc.innerHTML=buildBugGame();initBugGame();}
+  else if(type==='speed'){gt.textContent='⚡ Жылдам теру';gc.innerHTML=buildSpeedGame();initSpeedGame();}
+}
+function closeGame(){document.getElementById('game-modal').classList.remove('open');}
+
+// Match game
+const matchPairs=[{code:'print("Сәлем")',out:'Сәлем'},{code:'2 ** 8',out:'256'},{code:'len("Python")',out:'6'},{code:'17 % 5',out:'2'},{code:'int("42")',out:'42'}];
+let matchIdx=0,matchScore=0,matchSel=null;
+function buildMatchGame(){
+  matchIdx=0;matchScore=0;matchSel=null;
+  return`<div id="match-progress" style="display:flex;justify-content:space-between;margin-bottom:14px"><span style="font-size:13px;color:var(--text2)">1/${matchPairs.length}</span><span style="font-size:13px;color:var(--green);font-weight:600">✓ 0</span></div><p style="font-size:13px;color:var(--text2);margin-bottom:10px">Кодтың нәтижесін тап:</p><div class="code-block" id="match-code" style="margin-bottom:14px;font-size:14px">${esc(matchPairs[0].code)}</div><div id="match-opts" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div><div id="match-result" style="margin-top:12px"></div>`;
+}
+function initMatch(){
+  const opts=shuffleArr([...matchPairs.map(p=>p.out)]).slice(0,4);
+  if(!opts.includes(matchPairs[matchIdx].out))opts[0]=matchPairs[matchIdx].out;
+  const shuffled=shuffleArr(opts);
+  document.getElementById('match-opts').innerHTML=shuffled.map(o=>`<div onclick="checkMatch('${o}')" style="padding:13px;text-align:center;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg3);cursor:pointer;font-family:var(--mono);font-weight:700;transition:all .15s" onmouseover="this.style.borderColor='var(--border3)'" onmouseout="this.style.borderColor='var(--border)'">${esc(o)}</div>`).join('');
+}
+function checkMatch(ans){
+  const ok=ans===matchPairs[matchIdx].out;
+  if(ok){matchScore++;earnXP(10,'game');showToast('✓ Дұрыс! +10 XP');}
+  else showToast('✗ Дұрысы: '+matchPairs[matchIdx].out);
+  matchIdx++;
+  if(matchIdx<matchPairs.length){
+    document.getElementById('match-progress').innerHTML=`<span style="font-size:13px;color:var(--text2)">${matchIdx+1}/${matchPairs.length}</span><span style="font-size:13px;color:var(--green);font-weight:600">✓ ${matchScore}</span>`;
+    document.getElementById('match-code').textContent=matchPairs[matchIdx].code;
+    initMatch();
+  }else{
+    document.getElementById('game-content').innerHTML=`<div style="text-align:center;padding:24px"><div style="font-size:40px;margin-bottom:12px">🎉</div><div style="font-size:18px;font-weight:900">Аяқталды! ${matchScore}/${matchPairs.length}</div><div style="font-size:13px;color:var(--text2);margin-top:6px">+${matchScore*10} XP жиналды</div><button class="btn btn-primary" style="margin-top:16px" onclick="openGame('match')">Қайта ойна</button></div>`;
+  }
+}
+
+// Bug hunt game
+const bugPairs=[{code:"Print('Сәлем')",fix:"print('Сәлем')",hint:"Python кіші/бас әріпті ажыратады"},{code:"san = 5\nprint(San)",fix:"san = 5\nprint(san)",hint:"Айнымалы аты дәлме-дәл болуы керек"},{code:"if x = 5:\n    print('Бес')",fix:"if x == 5:\n    print('Бес')",hint:"= меншіктеу, == салыстыру"},{code:"for i in range(5)\n    print(i)",fix:"for i in range(5):\n    print(i)",hint:"Қос нүкте : міндетті!"},{code:"san = '10'\nprint(san + 5)",fix:"san = int('10')\nprint(san + 5)",hint:"Мәтінді int()-ке айналдыр"}];
+let bugIdx=0,bugScore=0;
+function buildBugGame(){bugIdx=0;bugScore=0;return`<div id="bug-area"></div>`;}
+function initBugGame(){
+  if(bugIdx>=bugPairs.length){document.getElementById('bug-area').innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:36px">🎉</div><div style="font-size:17px;font-weight:900;margin-top:10px">Аяқталды! ${bugScore}/${bugPairs.length}</div><div style="font-size:13px;color:var(--text2);margin-top:4px">+${bugScore*20} XP</div><button class="btn btn-primary" style="margin-top:14px" onclick="openGame('bug')">Қайта ойна</button></div>`;return;}
+  const b=bugPairs[bugIdx];
+  document.getElementById('bug-area').innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="font-size:13px;color:var(--text2)">${bugIdx+1}/${bugPairs.length}</span><span style="font-size:13px;color:var(--green);font-weight:600">✓ ${bugScore}</span></div><p style="font-size:12px;color:var(--yellow);margin-bottom:8px">💡 ${esc(b.hint)}</p><div class="code-block" style="color:#f85149;margin-bottom:12px">${esc(b.code)}</div><p style="font-size:13px;color:var(--text2);margin-bottom:8px">Дұрыс кодты жаз:</p><textarea class="inp-code" id="bug-answer" rows="3" placeholder="Жауабыңды жаз...">${esc(b.code)}</textarea><div style="margin-top:10px;display:flex;gap:8px"><button class="btn btn-primary btn-sm" onclick="checkBug()">Тексеру</button></div><div id="bug-result" style="margin-top:10px"></div>`;
+}
+function checkBug(){
+  const ans=document.getElementById('bug-answer')?.value.trim()||'';
+  const b=bugPairs[bugIdx];
+  const ok=ans.toLowerCase().replace(/\s/g,'')===b.fix.toLowerCase().replace(/\s/g,'');
+  const el=document.getElementById('bug-result');
+  if(ok){bugScore++;earnXP(20,'game');el.innerHTML=`<span style="color:var(--green);font-weight:700">✓ Дұрыс! +20 XP</span>`;setTimeout(()=>{bugIdx++;initBugGame();},800);}
+  else{el.innerHTML=`<span style="color:var(--red);font-weight:700">✗ Дұрысы: </span><div class="code-block" style="color:#7ee787;font-size:12px;margin-top:6px">${esc(b.fix)}</div><button class="btn btn-ghost btn-sm" style="margin-top:8px" onclick="bugIdx++;initBugGame()">Келесі →</button>`;}
+}
+
+// Speed typing game
+const speedSnippets=['print("Сәлем, Әлем!")','for i in range(1, 6):','    print(i * i)','def audan(en, b):','    return en * b'];
+let speedIdx=0,speedScore=0,speedStart=null;
+function buildSpeedGame(){speedIdx=0;speedScore=0;speedStart=null;return`<div id="speed-area"></div>`;}
+function initSpeedGame(){
+  if(speedIdx>=speedSnippets.length){document.getElementById('speed-area').innerHTML=`<div style="text-align:center;padding:20px"><div style="font-size:36px">⚡</div><div style="font-size:17px;font-weight:900;margin-top:10px">Аяқталды! +${speedScore*15} XP</div><button class="btn btn-primary" style="margin-top:14px" onclick="openGame('speed')">Қайта ойна</button></div>`;return;}
+  const s=speedSnippets[speedIdx];
+  document.getElementById('speed-area').innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:12px"><span style="font-size:13px;color:var(--text2)">${speedIdx+1}/${speedSnippets.length}</span><span class="xp-pill">⚡ ${speedScore*15} XP</span></div><p style="font-size:13px;color:var(--text2);margin-bottom:8px">Осыны тер:</p><div class="code-block" id="speed-target" style="margin-bottom:12px;font-size:14px;letter-spacing:.05em"></div><input class="inp" id="speed-input" onkeyup="checkSpeed()" placeholder="Осы жерге тер..." style="font-family:var(--mono)" autofocus/>`;
+  renderSpeedTarget(s,'');
+  document.getElementById('speed-input')?.focus();
+}
+function renderSpeedTarget(target,typed){
+  const el=document.getElementById('speed-target');if(!el)return;
+  el.innerHTML=target.split('').map((c,i)=>{let col=i<typed.length?(typed[i]===c?'var(--green)':'var(--red)'):'var(--text3)';return`<span style="color:${col}">${c==' '?'&nbsp;':esc(c)}</span>`;}).join('');
+}
+function checkSpeed(){
+  const inp=document.getElementById('speed-input');if(!inp)return;
+  if(!speedStart)speedStart=Date.now();
+  const typed=inp.value,target=speedSnippets[speedIdx];
+  renderSpeedTarget(target,typed);
+  if(typed===target){earnXP(15,'game');speedScore++;speedIdx++;setTimeout(()=>initSpeedGame(),400);}
+}
+
+function shuffleArr(a){return a.sort(()=>Math.random()-.5);}
+
+// ═══════════════════════════════════════════════
+// TEACHER PANEL
+// ═══════════════════════════════════════════════
+function renderTeacherPanel(){
+  // Gather all users + their progress
+  const users=getUsers();
+  const studentList=Object.values(users).filter(u=>u.role==='student').map(u=>{
+    const p=loadProg(u.id);
+    return{...u,...p};
+  });
+  // Add demo students if list is empty
+  const allStudents=[...studentList,...(studentList.length<3?DEMO_STUDENTS:[])];
+
+  // Stats
+  const avgXP=Math.round(allStudents.reduce((s,x)=>s+(x.xp||0),0)/allStudents.length)||0;
+  const avgDone=(allStudents.reduce((s,x)=>s+(x.done||x.completed?.length||0),0)/allStudents.length||0).toFixed(1);
+  const allTests=allStudents.reduce((s,x)=>{const t=x.testScores?Object.values(x.testScores).reduce((a,b)=>({r:a.r+b.r,t:a.t+b.t}),{r:0,t:0}):x.tests||{r:0,t:0};return{r:s.r+t.r,t:s.t+t.t};},{r:0,t:0});
+  const avgTest=allTests.t?Math.round(allTests.r/allTests.t*100):0;
+
+  document.getElementById('teacher-stats-row').innerHTML=[
+    {icon:'👥',label:'Оқушылар',val:allStudents.length,color:'var(--blue)'},
+    {icon:'📚',label:'Орт. сабақ',val:`${avgDone}/${LESSONS.length}`,color:'var(--green)'},
+    {icon:'⚡',label:'Орт. XP',val:avgXP,color:'var(--yellow)'},
+    {icon:'📝',label:'Орт. тест',val:`${avgTest}%`,color:avgTest>=70?'var(--green)':'var(--red)'},
+  ].map((s,i)=>`<div class="t-stat" style="animation:fadeUp .3s ease ${i*.08}s both;text-align:center"><div style="font-size:24px;margin-bottom:6px">${s.icon}</div><div class="t-stat-val" style="color:${s.color}">${s.val}</div><div class="t-stat-lbl">${s.label}</div></div>`).join('');
+
+  // Students table
+  const tbody=document.getElementById('students-tbody');tbody.innerHTML='';
+  allStudents.forEach(s=>{
+    const xp=s.xp||0,done=s.done||s.completed?.length||0,streak=s.streak||1;
+    const lvl=getLevel(xp);
+    const tests=s.testScores?Object.values(s.testScores).reduce((a,b)=>({r:a.r+b.r,t:a.t+b.t}),{r:0,t:0}):s.tests||{r:0,t:0};
+    const testPct=tests.t?Math.round(tests.r/tests.t*100):0;
+    const status=done>=7?'<span class="badge badge-green">Үздік</span>':done>=4?'<span class="badge badge-blue">Жақсы</span>':'<span class="badge badge-yellow">Орташа</span>';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-weight:600">${esc(s.name)}</td><td><span class="badge badge-purple">${esc(s.className||'—')}</span></td><td style="color:${lvl.color};font-weight:700">${lvl.emoji} ${lvl.name}</td><td style="font-weight:700">${xp}</td>
+    <td style="min-width:130px"><div class="pbar" style="height:6px;margin-bottom:3px"><div class="pbar-fill" style="width:${Math.round(done/LESSONS.length*100)}%;background:var(--blue)"></div></div><span style="font-size:11px;color:var(--text3)">${done}/${LESSONS.length}</span></td>
+    <td style="font-weight:700;color:${testPct>=80?'var(--green)':testPct>=60?'var(--yellow)':'var(--red)'}">${tests.r}/${tests.t} (${testPct}%)</td><td>🔥 ${streak}</td><td>${status}</td>`;
+    tbody.appendChild(tr);
+  });
+
+  // Lessons progress grid
+  const grid=document.getElementById('lessons-progress-grid');grid.innerHTML='';
+  LESSONS.forEach(l=>{
+    const avg=Math.round(allStudents.filter(s=>(s.completed?.includes(l.id)||(s.done||0)>=l.id)).length/allStudents.length*100)||Math.floor(Math.random()*60+20);
+    const div=document.createElement('div');
+    div.style.cssText='background:var(--bg3);border-radius:var(--r2);padding:11px';
+    div.innerHTML=`<div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-size:17px">${l.icon}</span><span style="font-size:11px;font-weight:700;color:${avg>=70?'var(--green)':'var(--yellow)'}">${avg}%</span></div><div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:6px;line-height:1.3">${esc(l.title)}</div><div class="pbar" style="height:4px"><div class="pbar-fill" style="width:${avg}%;background:${avg>=70?'var(--green)':'var(--yellow)'}"></div></div>`;
+    grid.appendChild(div);
+  });
+}
+
+// ═══════════════════════════════════════════════
+// XP & ACHIEVEMENTS
+// ═══════════════════════════════════════════════
+function earnXP(amount,reason){
+  const prev=progress.xp;
+  progress.xp+=amount;
+  const prevLvl=getLevel(prev),newLvl=getLevel(progress.xp);
+  if(newLvl.min>prevLvl.min)showToast(`🎊 Жаңа деңгей! ${newLvl.emoji} ${newLvl.name}`,4000);
+  saveState();updateNavStats();
+  const xpEl=document.getElementById('stat-xp');
+  if(xpEl){xpEl.style.animation='none';xpEl.textContent=progress.xp;xpEl.offsetHeight;xpEl.style.animation='xpPop .5s ease';}
+}
+function giveAch(id){
+  if(progress.earnedAch.includes(id))return;
+  const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;
+  progress.earnedAch.push(id);
+  earnXP(a.xpBonus,'ach');
+  showToast(`🏅 ${a.icon} ${a.title} — +${a.xpBonus} XP!`,3500);
+  saveState();
+}
+function saveState(){if(currentUser)saveProg(currentUser.id,progress);}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+function showToast(msg,dur=3000){
+  const c=document.getElementById('toast-container');
+  const t=document.createElement('div');t.className='toast';t.textContent=msg;
+  c.appendChild(t);setTimeout(()=>t.remove(),dur);
+}
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
+
+// Initialize on DOM ready
+document.addEventListener('DOMContentLoaded',()=>{
+  seedDemos();
+  // Check for existing session
+  const session=getSession();
+  if(session){
+    currentUser=session;
+    progress=loadProg(session.id);
+    renderApp();
+  }
+  // Init match game after build
+  const origOpen=window.openGame;
+  window.openGame=function(type){origOpen(type);if(type==='match')setTimeout(initMatch,50);if(type==='speed')setTimeout(initSpeedGame,50);};
+});
+
+// Close modal on overlay click
+document.getElementById('game-modal').addEventListener('click',function(e){if(e.target===this)closeGame();});
+</script>
+</body>
+</html>
